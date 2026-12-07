@@ -724,50 +724,54 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
 // ---- Baldosas a la deriva: delante del paisaje (z<=5), detrás de la galería (main, z6). Solo usan imágenes ya aprobadas (las de #g) ----
 (function(){
  const cv=document.createElement('canvas');cv.id='car';cv.className='bl';document.body.insertBefore(cv,document.querySelector('body>main'));
- const g=cv.getContext('2d'),S=176,F=9,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const g=cv.getContext('2d'),S=320,F=15,K=320/176,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],mkc=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c};
  // marco plateado: bandas angulares irregulares de grises claros/oscuros (degradado cónico) + veta cepillada + bisel
  const GR=[[0,'#f4f4f4'],[.08,'#9b9b9b'],[.19,'#e9e9e9'],[.31,'#6d6d6d'],[.42,'#d4d4d4'],[.53,'#8d8d8d'],[.66,'#fafafa'],[.78,'#7a7a7a'],[.9,'#cfcfcf'],[1,'#f4f4f4']];
  function silver(){const c=mkc(),x=c.getContext('2d');
   const gr=x.createConicGradient?x.createConicGradient(rnd(0,6.28),S/2,S/2):x.createLinearGradient(0,0,S,S);
   GR.forEach(([o,k])=>gr.addColorStop(o,k));x.fillStyle=gr;x.fillRect(0,0,S,S);
-  for(let i=0;i<S*1.4;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.08)';x.fillRect(0,rnd(0,S),S,1)}
-  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=1.5;x.strokeRect(.75,.75,S-1.5,S-1.5);return c}
+  for(let i=0;i<S*1.4;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.08)';x.fillRect(0,rnd(0,S),S,K*.7)}
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=1.5*K;x.strokeRect(.75*K,.75*K,S-1.5*K,S-1.5*K);return c}
  const FR=[silver(),silver(),silver()];
  const frame=inner=>{const c=mkc(),x=c.getContext('2d');x.drawImage(pick(FR),0,0);x.drawImage(inner,F,F,S-2*F,S-2*F);
-  x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1.5;x.strokeRect(F-.75,F-.75,S-2*F+1.5,S-2*F+1.5);return c};
+  x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1.5*K;x.strokeRect(F-.75*K,F-.75*K,S-2*F+1.5*K,S-2*F+1.5*K);return c};
  // patrones (se mantienen pocos y discretos)
  const PAL=[[[138,0,24],[10,10,10]],[[235,235,235],[10,10,10]],[[138,0,24],[235,235,235]]];
  const PAT=[(u,v)=>Math.sin(Math.hypot(u-.3,v-.4)*70)+Math.sin(Math.hypot(u-.7,v-.6)*70),(u,v)=>Math.sin(u*40+Math.sin(v*14)*4)*Math.cos(v*36),
   (u,v)=>((Math.floor(u*8+Math.sin(v*9)*1.5)+Math.floor(v*8))&1)*2-1,(u,v)=>Math.sin(Math.atan2(v-.5,u-.5)*9+Math.hypot(u-.5,v-.5)*30),(u,v)=>Math.sin((u+v)*50)*Math.sin((u-v)*50)];
- const pattern=(f,k)=>{const c=mkc(),x=c.getContext('2d'),d=x.createImageData(S,S),[a,b]=PAL[k%3];
-  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const q=f(i/S,j/S)>0?a:b,p=(j*S+i)*4;d.data[p]=q[0];d.data[p+1]=q[1];d.data[p+2]=q[2];d.data[p+3]=255}
-  x.putImageData(d,0,0);return frame(c)};
+ function* pattern(f,k,done){const c=mkc(),x=c.getContext('2d'),d=x.createImageData(S,S),[a,b]=PAL[k%3];
+  for(let j=0;j<S;j++){for(let i=0;i<S;i++){const q=f(i/S,j/S)>0?a:b,p=(j*S+i)*4;d.data[p]=q[0];d.data[p+1]=q[1];d.data[p+2]=q[2];d.data[p+3]=255}if(j%32==31)yield}
+  x.putImageData(d,0,0);done(frame(c))}
  // distorsión SUAVE: la imagen tiene que seguir entendiéndose
  const WARP=[(u,v)=>[u,v],(u,v)=>[u+Math.sin(v*10)*.018,v+Math.sin(u*9)*.018],(u,v)=>{const r=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5)+r*1.6;return[.5+Math.cos(a)*r,.5+Math.sin(a)*r]},
   (u,v)=>{const k=.8+Math.hypot(u-.5,v-.5)*.6;return[.5+(u-.5)*k,.5+(v-.5)*k]},(u,v)=>[Math.floor(u*40)/40,Math.floor(v*40)/40]];
  const COL=['none','split','grey','post'];
- function distort(img){
+ function* distort(img,done){
   const s=mkc(),sg=s.getContext('2d'),r=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;
   sg.drawImage(img,(S-w)/2,(S-h)/2,w,h);
   const sd=sg.getImageData(0,0,S,S).data,o=mkc(),og=o.getContext('2d'),od=og.createImageData(S,S),W=pick(WARP),C=pick(COL);
   const m=t=>{t=Math.abs(t)%2;return t>1?2-t:t},at=(u,v,c)=>sd[(Math.min(S-1,m(v)*S|0)*S+Math.min(S-1,m(u)*S|0))*4+c];
-  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
+  yield;for(let j=0;j<S;j++){for(let i=0;i<S;i++){
    const [a,b]=W(i/S,j/S),p=(j*S+i)*4;let R,G,B;
    if(C=='split'){R=at(a+.012,b,0);G=at(a,b,1);B=at(a-.012,b,2)}else{R=at(a,b,0);G=at(a,b,1);B=at(a,b,2)}
    if(C=='grey'){R=G=B=.3*R+.59*G+.11*B}
    if(C=='post'){R=Math.round(R/51)*51;G=Math.round(G/51)*51;B=Math.round(B/51)*51}
-   od.data[p]=R;od.data[p+1]=G;od.data[p+2]=B;od.data[p+3]=255}
-  og.putImageData(od,0,0);return frame(o)}
- const base=PAT.map(pattern),fromImgs=[];let fresh=[];
- function load(src,cb){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{cb(distort(i))}catch(e){console.warn('baldosas: no se pudo procesar',e.name)}};i.src=src}
+   od.data[p]=R;od.data[p+1]=G;od.data[p+2]=B;od.data[p+3]=255}if(j%32==31)yield}
+  og.putImageData(od,0,0);done(frame(o))}
+ const Q=[],base=[],fromImgs=[];let fresh=[],busy=false;
+ function pump(){if(busy||!Q.length)return;busy=true;setTimeout(()=>{try{if(Q[0].next().done)Q.shift()}catch(e){Q.shift();console.warn('baldosas:',e.name)}busy=false;pump()},35)}
+ const job=(f,hi)=>{hi?Q.unshift(f):Q.push(f);pump()};
+ PAT.forEach((f,i)=>job(pattern(f,i,t=>base.push(t))));
+ function load(src,cb,hi){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>job(distort(i,cb),hi);i.src=src}
  new MutationObserver(()=>{const l=[...document.querySelectorAll('#g img')].sort(()=>Math.random()-.5).slice(0,10);
   fromImgs.length=0;l.forEach(i=>load(i.currentSrc||i.src,t=>fromImgs.push(t)))}).observe(document.getElementById('g'),{childList:true});
  // al seleccionar una imagen de la galería, su versión distorsionada cruza la pantalla
- document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i)load(i.currentSrc||i.src,t=>fresh.push(t))});
+ document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i)load(i.currentSrc||i.src,t=>fresh.push(t),true)});
  // cuántas a la vez: 0, 1, 3 o 5, cambiando cada tanto; cada una cruza en línea recta desde un borde al azar
  const items=[];let W=0,H=0,target=pick([1,3]),nextT=performance.now()+rnd(7e3,15e3),nextS=performance.now()+2e3,t0=performance.now();
- function spawn(c,big){const bh=Math.max(90,H*rnd(.11,.19))*(big?1.25:1),e=Math.floor(rnd(0,4)),m=bh;
+ function spawn(c,big){const cd=document.querySelector('#g .card'),cr=cd&&cd.getBoundingClientRect(),cb=cr&&cr.width>20?Math.max(cr.width,cr.height):Math.max(240,H*.36);
+  const bh=Math.min(cb*rnd(1.12,1.4)*(big?1.1:1),Math.max(W,H)*.75),e=Math.floor(rnd(0,4)),m=bh;
   let x,y;if(e==0){x=rnd(0,W);y=-m}else if(e==1){x=W+m;y=rnd(0,H)}else if(e==2){x=rnd(0,W);y=H+m}else{x=-m;y=rnd(0,H)}
   const tx=rnd(W*.15,W*.85),ty=rnd(H*.15,H*.85),d=Math.hypot(tx-x,ty-y)||1,sp=rnd(32,75);
   items.push({c,x,y,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp,bh,r:rnd(-.3,.3),vr:rnd(-.05,.05),seen:false,a:0,k:big})}
@@ -777,7 +781,7 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
   if(t>nextT){target=pick([0,1,1,3,3,3,5]);nextT=t+rnd(7e3,16e3)}
   if(fresh.length&&H)spawn(fresh.shift(),true);
   const live=items.filter(o=>!o.out&&!o.k);for(let k=0;k<live.length-target;k++)live[k].out=true;   // las más viejas se desvanecen si el objetivo bajó
-  if(H&&live.length<target&&t>nextS){spawn(pick(fromImgs.length&&Math.random()<.8?fromImgs:base));nextS=t+rnd(1200,3200)}
+  if(H&&live.length<target&&t>nextS){{const pool=fromImgs.length&&Math.random()<.8?fromImgs:base;if(pool.length)spawn(pick(pool));nextS=t+rnd(1200,3200)}}
   if(!items.length){g.clearRect(0,0,W,H);return}
   g.clearRect(0,0,W,H);
   for(let k=items.length-1;k>=0;k--){const o=items[k];
