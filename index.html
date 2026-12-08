@@ -736,39 +736,51 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
   for(let i=0;i<(w+h)*.6;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.14)':'rgba(0,0,0,.1)';x.fillRect(0,rnd(0,h),w,.8);x.fillRect(rnd(0,w),0,.8,h)}
   x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=1;x.strokeRect(.5,.5,w-1,h-1);
   x.drawImage(inner,F,F);x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=1;x.strokeRect(F-.5,F-.5,inner.width+1,inner.height+1);return c}
- // patrones (pocos y discretos), con formatos variados
- const PAL=[[[138,0,24],[10,10,10]],[[235,235,235],[10,10,10]],[[138,0,24],[235,235,235]]];
- const PAT=[(u,v)=>Math.sin(Math.hypot(u-.3,v-.4)*70)+Math.sin(Math.hypot(u-.7,v-.6)*70),(u,v)=>Math.sin(u*40+Math.sin(v*14)*4)*Math.cos(v*36),
-  (u,v)=>((Math.floor(u*8+Math.sin(v*9)*1.5)+Math.floor(v*8))&1)*2-1,(u,v)=>Math.sin(Math.atan2(v-.5,u-.5)*9+Math.hypot(u-.5,v-.5)*30),(u,v)=>Math.sin((u+v)*50)*Math.sin((u-v)*50)];
- function* pattern(f,k,done){const [w,h]=dims(pick([1,4/3,3/4,16/9])),c=mkc(w,h),x=c.getContext('2d'),d=x.createImageData(w,h),[a,b]=PAL[k%3];
-  for(let j=0;j<h;j++){for(let i=0;i<w;i++){const q=f(i/w,j/h)>0?a:b,p=(j*w+i)*4;d.data[p]=q[0];d.data[p+1]=q[1];d.data[p+2]=q[2];d.data[p+3]=255}if(j%32==31)yield}
-  x.putImageData(d,0,0);done(frame(c))}
- // distorsión SUAVE: la imagen tiene que seguir entendiéndose
- const WARP=[(u,v)=>[u,v],(u,v)=>[u+Math.sin(v*10)*.018,v+Math.sin(u*9)*.018],(u,v)=>{const r=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5)+r*1.6;return[.5+Math.cos(a)*r,.5+Math.sin(a)*r]},
-  (u,v)=>{const k=.8+Math.hypot(u-.5,v-.5)*.6;return[.5+(u-.5)*k,.5+(v-.5)*k]},(u,v)=>[Math.floor(u*40)/40,Math.floor(v*40)/40]];
- const COL=['none','split','grey','post'];
+ // distorsiones SUAVES con parámetros al azar en cada aparición: la imagen siempre tiene que entenderse
+ const hs=n=>{const q=Math.sin(n*127.1)*43758.5453;return q-Math.floor(q)},sg=()=>Math.random()<.5?-1:1;
+ const WARPS=[
+  ()=>(u,v)=>[u,v],
+  ()=>{const A=rnd(.01,.022),f=rnd(7,13),p=rnd(0,6.3);return(u,v)=>[u+Math.sin(v*f+p)*A,v+Math.sin(u*f*.9+p)*A]},                                  // onda
+  ()=>{const A=rnd(.008,.018),f=rnd(35,60);return(u,v)=>{const r=Math.hypot(u-.5,v-.5)||1e-3,k=Math.sin(r*f)*A/r;return[u+(u-.5)*k,v+(v-.5)*k]}},    // agua
+  ()=>{const c=rnd(.3,.75)*sg();return(u,v)=>{const r=Math.hypot(u-.5,v-.5),a=Math.atan2(v-.5,u-.5)+r*c;return[.5+Math.cos(a)*r,.5+Math.sin(a)*r]}},   // giro suave
+  ()=>{const k=rnd(.25,.5)*sg();return(u,v)=>{const q=1+k*((u-.5)**2+(v-.5)**2)*2;return[.5+(u-.5)*q,.5+(v-.5)*q]}},                                 // lente
+  ()=>{const n=Math.floor(rnd(14,30)),A=rnd(.02,.045),sd=rnd(0,99);return(u,v)=>[u+(hs(Math.floor(v*n)+sd)-.5)*A,v]},                                // tiras (glitch)
+  ()=>{const A=rnd(.05,.1),p=rnd(0,6);return(u,v)=>[u,v-(Math.sin(u*6+p)*.5+.5)*A*v]},                                                                // derretido leve
+  ()=>{const z=rnd(1.15,1.4),cx=rnd(.35,.65),cy=rnd(.35,.65);return(u,v)=>[cx+(u-cx)/z,cy+(v-cy)/z]},                                                 // acercamiento
+  ()=>{const k=rnd(.08,.16)*sg();return(u,v)=>[u+(v-.5)*k,v]}];                                                                                       // inclinado
+ const lum=(R,G,B)=>.299*R+.587*G+.114*B,DUO=[[[10,22,48],[250,236,200]],[[60,6,20],[255,214,206]],[[8,40,34],[238,240,170]],[[30,10,60],[255,190,120]]];
+ const COLS=[()=>null,()=>null,
+  ()=>{const a=rnd(.9,5.2),c=Math.cos(a),s=Math.sin(a);return(R,G,B)=>[(.213+c*.787-s*.213)*R+(.715-c*.715-s*.715)*G+(.072-c*.072+s*.928)*B,(.213-c*.213+s*.143)*R+(.715+c*.285+s*.14)*G+(.072-c*.072-s*.283)*B,(.213-c*.213-s*.787)*R+(.715-c*.715+s*.715)*G+(.072+c*.928+s*.072)*B]},   // giro de tono
+  ()=>(R,G,B)=>[.393*R+.769*G+.189*B,.349*R+.686*G+.168*B,.272*R+.534*G+.131*B],                                                                      // sepia
+  ()=>(R,G,B)=>{const l=lum(R,G,B);return[l*.7+R*.15,l*.95+G*.1,l*1.1+B*.2]},                                                                          // cianotipo
+  ()=>(R,G,B)=>{const l=lum(R,G,B);return[l+(R-l)*1.7,l+(G-l)*1.7,l+(B-l)*1.7]},                                                                       // vívido
+  ()=>(R,G,B)=>[R*.8+48,G*.8+38,B*.8+28],                                                                                                              // película vintage
+  ()=>{const [d,l]=pick(DUO);return(R,G,B)=>{const t=lum(R,G,B)/255;return[R*.3+(d[0]+(l[0]-d[0])*t)*.7,G*.3+(d[1]+(l[1]-d[1])*t)*.7,B*.3+(d[2]+(l[2]-d[2])*t)*.7]}}];   // dos tonos mezclado
  function* distort(img,done){
-  const [w,h]=dims(Math.min(2,Math.max(.5,img.naturalWidth/img.naturalHeight))),s=mkc(w,h),sg=s.getContext('2d'),r=Math.max(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*r,ih=img.naturalHeight*r;
-  sg.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih);yield;
-  const sd=sg.getImageData(0,0,w,h).data,o=mkc(w,h),og=o.getContext('2d'),od=og.createImageData(w,h),W=pick(WARP),C=pick(COL);
+  const [w,h]=dims(Math.min(2,Math.max(.5,img.naturalWidth/img.naturalHeight))),s=mkc(w,h),sx=s.getContext('2d'),r=Math.max(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*r,ih=img.naturalHeight*r;
+  sx.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih);yield;
+  const sd=sx.getImageData(0,0,w,h).data,o=mkc(w,h),og=o.getContext('2d'),od=og.createImageData(w,h),W=pick(WARPS)(),CF=pick(COLS)(),SP=Math.random()<.2?rnd(.006,.014):0,FX=pick(['none','none','vig','grain','leak']);
   const m=t=>{t=Math.abs(t)%2;return t>1?2-t:t},at=(u,v,c)=>sd[(Math.min(h-1,m(v)*h|0)*w+Math.min(w-1,m(u)*w|0))*4+c];
   for(let j=0;j<h;j++){for(let i=0;i<w;i++){
-   const [a,b]=W(i/w,j/h),p=(j*w+i)*4;let R,G,B;
-   if(C=='split'){R=at(a+.012,b,0);G=at(a,b,1);B=at(a-.012,b,2)}else{R=at(a,b,0);G=at(a,b,1);B=at(a,b,2)}
-   if(C=='grey'){R=G=B=.3*R+.59*G+.11*B}
-   if(C=='post'){R=Math.round(R/51)*51;G=Math.round(G/51)*51;B=Math.round(B/51)*51}
+   const [a,b]=W(i/w,j/h),p=(j*w+i)*4;let R=at(a+SP,b,0),G=at(a,b,1),B=at(a-SP,b,2);
+   if(CF)[R,G,B]=CF(R,G,B);
    od.data[p]=R;od.data[p+1]=G;od.data[p+2]=B;od.data[p+3]=255}if(j%32==31)yield}
-  og.putImageData(od,0,0);done(frame(o))}
+  og.putImageData(od,0,0);
+  if(FX=='vig'){const q=og.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.75);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.45)');og.fillStyle=q;og.fillRect(0,0,w,h)}
+  if(FX=='grain')for(let k=0;k<w*h/18;k++){og.fillStyle=Math.random()<.5?'rgba(255,255,255,.09)':'rgba(0,0,0,.09)';og.fillRect(rnd(0,w),rnd(0,h),1.2,1.2)}
+  if(FX=='leak'){const q=og.createLinearGradient(rnd(0,w),0,rnd(0,w),h);q.addColorStop(0,'rgba(255,150,70,.32)');q.addColorStop(.5,'rgba(255,150,70,0)');og.globalCompositeOperation='screen';og.fillStyle=q;og.fillRect(0,0,w,h);og.globalCompositeOperation='source-over'}
+  done(frame(o))}
  // cola: una tanda de ~32 filas cada 35 ms, para no congelar la página
- const Q=[],base=[],fromImgs=[];let fresh=[],busy=false;
- function pump(){if(busy||!Q.length)return;busy=true;setTimeout(()=>{try{if(Q[0].next().done)Q.shift()}catch(e){Q.shift();console.warn('baldosas:',e.name)}busy=false;pump()},35)}
+ const Q=[],srcs=[],ready=[];let fresh=[],busy=false,inflight=0,fails=0;
+ function pump(){if(busy||!Q.length)return;busy=true;setTimeout(()=>{try{if(Q[0].next().done)Q.shift()}catch(e){const d=Q.shift();d.err&&d.err();console.warn('baldosas:',e.name)}busy=false;pump()},35)}
  const job=(gn,hi)=>{hi?Q.unshift(gn):Q.push(gn);pump()};
- PAT.forEach((f,i)=>job(pattern(f,i,t=>base.push(t))));
- function load(src,cb,hi){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>job(distort(i,cb),hi);i.src=src}
+ function load(src,cb,hi){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>cb(i,hi);i.src=src}
  new MutationObserver(()=>{const l=[...document.querySelectorAll('#g img')].sort(()=>Math.random()-.5).slice(0,10);
-  fromImgs.length=0;l.forEach(i=>load(i.currentSrc||i.src,t=>fromImgs.push(t)))}).observe(document.getElementById('g'),{childList:true});
- // al abrir una imagen de la galería se prepara su baldosa; entra recién cuando se cierra el visor, saliendo de atrás de esa card
- document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i){const card=i.closest('.card');load(i.currentSrc||i.src,t=>fresh.push({c:t,card}),true)}});
+  srcs.length=0;l.forEach(i=>load(i.currentSrc||i.src,im=>srcs.push(im)))}).observe(document.getElementById('g'),{childList:true});
+ // al abrir una imagen de la galería se prepara su baldosa con prioridad
+ document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i){const card=i.closest('.card');load(i.currentSrc||i.src,(im,hi)=>job(distort(im,t=>fresh.push({c:t,card})),true),true)}});
+ // reposición: mantiene unas pocas baldosas listas, cada una con una distorsión nueva al azar
+ function refill(){if(fails<6&&srcs.length&&ready.length+inflight<6&&Q.length<2){inflight++;const gn=distort(pick(srcs),t=>{ready.push(t);inflight--});gn.err=()=>{inflight--;fails++};job(gn)}}
  const items=[];let W=0,H=0,target=pick([1,3]),nextT=performance.now()+rnd(7e3,15e3),nextS=performance.now()+2e3,nextF=0,t0=performance.now();
  const cardBase=()=>{const cd=document.querySelector('#g .card'),r=cd&&cd.getBoundingClientRect();return r&&r.width>20?Math.max(r.width,r.height):Math.max(240,H*.36)};
  function spawn(c,from){
@@ -786,8 +798,8 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
   if(t>nextT){target=pick([0,1,1,3,3,3,5]);nextT=t+rnd(7e3,16e3)}
   if(fresh.length&&H&&t>nextF){const f=fresh.shift();spawn(f.c,f.card);nextF=t+700}
   const live=items.filter(o=>!o.out&&!o.k);for(let k=0;k<live.length-target;k++)live[k].out=true;   // las más viejas se desvanecen si el objetivo bajó
-  if(H&&live.length<target&&t>nextS){const pool=fromImgs.length&&Math.random()<.8?fromImgs:base;if(pool.length)spawn(pick(pool));nextS=t+rnd(1200,3200)}
-  g.clearRect(0,0,W,H);
+  if(H&&live.length<target&&t>nextS){if(ready.length)spawn(ready.shift());nextS=t+rnd(1200,3200)}
+  refill();g.clearRect(0,0,W,H);
   for(let k=items.length-1;k>=0;k--){const o=items[k];o.age+=dt;
    let v=1,s=1;if(o.em){v=1+1.8*Math.exp(-o.age/1.8);const q=Math.min(1,o.age/3.2);s=o.em+(1-o.em)*(1-Math.pow(1-q,3))}
    if(!RM){o.x+=o.vx*dt*v;o.y+=o.vy*dt*v;o.r+=o.vr*dt}
@@ -796,6 +808,7 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
    if(o.seen&&!on){items.splice(k,1);continue}
    g.save();g.globalAlpha=.9*o.a;g.translate(o.x,o.y);g.rotate(o.r);g.drawImage(o.c,-o.w*s/2,-o.h*s/2,o.w*s,o.h*s);g.restore()}
  })(t0);
+ if(window.__CARTEST)window.__CARTEST.distort=distort;
 })();
 </script>
 <script>// ---- Marco de madera roja: una textura 96x96 (veta en el sentido de cada lado, ingletes a 45°, bisel) usada con border-image ----
