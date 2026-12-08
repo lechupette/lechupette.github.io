@@ -785,7 +785,7 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
   const dt=Math.min(.05,(t-t0)/1000);t0=t;
   if(W!=innerWidth||H!=innerHeight){W=cv.width=innerWidth;H=cv.height=innerHeight}
   if(t>nextT){target=pick([0,1,1,3,3,3,5]);nextT=t+rnd(7e3,16e3)}
-  if(fresh.length&&H&&t>nextF&&!LB.classList.contains('open')){const f=fresh.shift();spawn(f.c,f.card);nextF=t+700}
+  if(fresh.length&&H&&t>nextF){const f=fresh.shift();spawn(f.c,f.card);nextF=t+700}
   const live=items.filter(o=>!o.out&&!o.k);for(let k=0;k<live.length-target;k++)live[k].out=true;   // las más viejas se desvanecen si el objetivo bajó
   if(H&&live.length<target&&t>nextS){const pool=fromImgs.length&&Math.random()<.8?fromImgs:base;if(pool.length)spawn(pick(pool));nextS=t+rnd(1200,3200)}
   g.clearRect(0,0,W,H);
