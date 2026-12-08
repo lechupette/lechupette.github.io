@@ -774,10 +774,9 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
  function spawn(c,from){
   // más grandes que una card; cada una con la proporción de su imagen
   const asp=c.width/c.height,L=Math.min(cardBase()*rnd(1.12,1.4)*(from?1.1:1),Math.max(W,H)*.75),w=asp>=1?L:L*asp,h=asp>=1?L/asp:L,m=Math.max(w,h);
-  const o={c,w,h,r:rnd(-.2,.2),vr:rnd(-.05,.05),seen:false,a:0,k:!!from,age:0},cr=from&&from.getBoundingClientRect();
-  if(cr&&cr.width>20&&cr.bottom>0&&cr.top<H&&cr.right>0&&cr.left<W){   // sale desde atrás de su card: empieza chica y oculta, y crece mientras se aleja
-   const cx=cr.left+cr.width/2,cy=cr.top+cr.height/2,ang=Math.atan2(cy-H/2,cx-W/2)+rnd(-.5,.5),sp=rnd(55,85);
-   Object.assign(o,{x:cx,y:cy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,em:Math.min(.6,Math.max(.2,Math.min(cr.width/w,cr.height/h)*.85)),a:1,seen:true,r:rnd(-.15,.15)})}
+  const o={c,w,h,r:rnd(-.2,.2),vr:rnd(-.05,.05),seen:false,a:0,k:!!from,age:0};
+  if(from){const ang=rnd(0,6.28),sp=rnd(18,40);   // aparece en el fondo con un fundido lento, sin salto
+   Object.assign(o,{x:rnd(W*.1,W*.9),y:rnd(H*.1,H*.9),vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,seen:true})}
   else{const e=Math.floor(rnd(0,4));let x,y;if(e==0){x=rnd(0,W);y=-m}else if(e==1){x=W+m;y=rnd(0,H)}else if(e==2){x=rnd(0,W);y=H+m}else{x=-m;y=rnd(0,H)}
    const tx=rnd(W*.15,W*.85),ty=rnd(H*.15,H*.85),d=Math.hypot(tx-x,ty-y)||1,sp=rnd(32,75);Object.assign(o,{x,y,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp})}
   items.push(o)}
@@ -792,10 +791,10 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
   for(let k=items.length-1;k>=0;k--){const o=items[k];o.age+=dt;
    let v=1,s=1;if(o.em){v=1+1.8*Math.exp(-o.age/1.8);const q=Math.min(1,o.age/3.2);s=o.em+(1-o.em)*(1-Math.pow(1-q,3))}
    if(!RM){o.x+=o.vx*dt*v;o.y+=o.vy*dt*v;o.r+=o.vr*dt}
-   o.a=o.out?o.a-dt*.7:Math.min(1,o.a+dt*.8);if(o.out&&o.a<=0||o.age>150){items.splice(k,1);continue}
+   o.a=o.out?o.a-dt*.7:Math.min(1,o.a+dt*.3);if(o.out&&o.a<=0||o.age>150){items.splice(k,1);continue}
    const m=Math.max(o.w,o.h),on=o.x>-m&&o.x<W+m&&o.y>-m&&o.y<H+m;if(on)o.seen=true;
    if(o.seen&&!on){items.splice(k,1);continue}
-   g.save();g.globalAlpha=.95*o.a;g.translate(o.x,o.y);g.rotate(o.r);g.drawImage(o.c,-o.w*s/2,-o.h*s/2,o.w*s,o.h*s);g.restore()}
+   g.save();g.globalAlpha=.9*o.a;g.translate(o.x,o.y);g.rotate(o.r);g.drawImage(o.c,-o.w*s/2,-o.h*s/2,o.w*s,o.h*s);g.restore()}
  })(t0);
 })();
 </script>
