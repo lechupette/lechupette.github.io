@@ -115,6 +115,12 @@ body.sn main,body.sn #eye,body.sn .fish,body.sn .leaf,body.sn #help,body.sn #fx{
 #adm .card{height:auto;min-height:0;overflow:visible;cursor:auto}
 body.admo{overflow:hidden}
 #car{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#cat{transform-origin:50% 92%;animation:tosco .9s steps(1,end) infinite}
+@keyframes tosco{0%{transform:none}50%{transform:scale(1.06) rotate(-1.4deg)}}
+#cat:active{animation:none;transform:translate(4px,7px) scale(.9,.86) rotate(1.6deg);filter:brightness(.78) contrast(1.2)}
+#cat.hit{animation:golpe .5s steps(1,end) 1}
+@keyframes golpe{0%{transform:translate(4px,7px) scale(.9,.86);filter:brightness(.78)}20%{transform:translate(-7px,-4px) scale(1.1,1.07) rotate(-3deg);filter:brightness(1.25)}40%{transform:translate(6px,3px) scale(.95) rotate(2.4deg)}60%{transform:translate(-4px,1px) scale(1.04) rotate(-1deg)}80%{transform:translate(2px,0) scale(1.01)}100%{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){#cat,#cat.hit{animation:none}}
 img{-webkit-user-drag:none;user-select:none}
 .card,#lupa,.c-lupa{border:8px solid #6b0f1a;border-image:var(--wood) 12 stretch;background-clip:padding-box}
 </style></head><body>
@@ -781,32 +787,39 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
  document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i){const card=i.closest('.card');load(i.currentSrc||i.src,(im,hi)=>job(distort(im,t=>fresh.push({c:t,card})),true),true)}});
  // reposición: mantiene unas pocas baldosas listas, cada una con una distorsión nueva al azar
  function refill(){if(fails<6&&srcs.length&&ready.length+inflight<6&&Q.length<2){inflight++;const gn=distort(pick(srcs),t=>{ready.push(t);inflight--});gn.err=()=>{inflight--;fails++};job(gn)}}
- const items=[];let W=0,H=0,target=pick([1,3]),nextT=performance.now()+rnd(7e3,15e3),nextS=performance.now()+2e3,nextF=0,t0=performance.now();
+ const items=[],lanes=[];let W=0,H=0,laneT=pick([1,2]),nextT=performance.now()+rnd(8e3,16e3),nextF=0,t0=performance.now();
  const cardBase=()=>{const cd=document.querySelector('#g .card'),r=cd&&cd.getBoundingClientRect();return r&&r.width>20?Math.max(r.width,r.height):Math.max(240,H*.36)};
- function spawn(c,from){
-  // más grandes que una card; cada una con la proporción de su imagen
-  const asp=c.width/c.height,L=Math.min(cardBase()*rnd(1.12,1.4)*(from?1.1:1),Math.max(W,H)*.75),w=asp>=1?L:L*asp,h=asp>=1?L/asp:L,m=Math.max(w,h);
-  const o={c,w,h,r:rnd(-.2,.2),vr:rnd(-.05,.05),seen:false,a:0,k:!!from,age:0};
-  if(from){const ang=rnd(0,6.28),sp=rnd(18,40);   // aparece en el fondo con un fundido lento, sin salto
-   Object.assign(o,{x:rnd(W*.1,W*.9),y:rnd(H*.1,H*.9),vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,seen:true})}
-  else{const e=Math.floor(rnd(0,4));let x,y;if(e==0){x=rnd(0,W);y=-m}else if(e==1){x=W+m;y=rnd(0,H)}else if(e==2){x=rnd(0,W);y=H+m}else{x=-m;y=rnd(0,H)}
-   const tx=rnd(W*.15,W*.85),ty=rnd(H*.15,H*.85),d=Math.hypot(tx-x,ty-y)||1,sp=rnd(32,75);Object.assign(o,{x,y,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp})}
-  items.push(o)}
+ // más grandes que una card, cada una con la proporción de su imagen; desordenadas: desvío lateral, giro y velocidad propios
+ function place(ln,c,s,big){const asp=c.width/c.height,L=Math.min(cardBase()*rnd(1.12,1.4)*(big?1.1:1),Math.max(W,H)*.75),w=asp>=1?L:L*asp,h=asp>=1?L/asp:L;
+  const o={c,w,h,m:Math.max(w,h),ln,s,jit:rnd(-.12,.12)*L,r:rnd(-.14,.14),vr:rnd(-.012,.012),sm:rnd(.85,1.15),a:0,age:0,k:!!big};items.push(o);return o}
+ // un carril = un flujo lento en una dirección (más horizontal que vertical), con huecos irregulares entre baldosas
+ function newLane(){const gr=document.getElementById('g').getBoundingClientRect(),R=Math.hypot(W,H)/2,B=cardBase();
+  // vertical (65%): un carril por margen lateral de la galería, donde se ve entero; si no hay margen o está ocupado, horizontal
+  const free=[gr.left>100?-1:0,W-gr.right>100?1:0].filter(Boolean).filter(sd=>!lanes.some(l=>!l.end&&l.side==sd)),vt=free.length&&Math.random()<.65,side=vt?pick(free):0;
+  const th=vt?(Math.random()<.5?1:-1)*Math.PI/2+rnd(-.2,.2):(Math.random()<.5?0:Math.PI)+rnd(-.3,.3),d=[Math.cos(th),Math.sin(th)],n=[-d[1],d[0]];
+  let p=rnd(-.3,.3)*Math.min(W,H);if(vt)p=((side<0?gr.left/2:(W+gr.right)/2)-W/2)/n[0];
+  const ln={d,n,side,sp:rnd(26,55),p,last:null,gap:rnd(.05,.9)*B,born:performance.now(),life:rnd(25e3,50e3),end:false};
+  lanes.push(ln);let s=-R*.55+rnd(0,.4)*B;while(s<R*.8&&ready.length){const o=place(ln,ready.shift(),s);ln.last=o;s+=o.m+rnd(.05,.9)*B}   // arranca con algunas baldosas ya a lo largo del carril
+  return ln}
  (function frame(t){requestAnimationFrame(frame);
   const dt=Math.min(.05,(t-t0)/1000);t0=t;
   if(W!=innerWidth||H!=innerHeight){W=cv.width=innerWidth;H=cv.height=innerHeight}
-  if(t>nextT){target=pick([0,1,1,3,3,3,5]);nextT=t+rnd(7e3,16e3)}
-  if(fresh.length&&H&&t>nextF){const f=fresh.shift();spawn(f.c,f.card);nextF=t+700}
-  const live=items.filter(o=>!o.out&&!o.k);for(let k=0;k<live.length-target;k++)live[k].out=true;   // las más viejas se desvanecen si el objetivo bajó
-  if(H&&live.length<target&&t>nextS){if(ready.length)spawn(ready.shift());nextS=t+rnd(1200,3200)}
+  const R=Math.hypot(W,H)/2,B=cardBase();
+  if(t>nextT){laneT=pick([0,1,1,2,2]);nextT=t+rnd(9e3,18e3)}
+  lanes.forEach(l=>{if(!l.end&&t-l.born>l.life)l.end=true});
+  const act=lanes.filter(l=>!l.end);
+  if(H&&act.length<laneT&&ready.length)newLane();
+  if(act.length>laneT){const l=act[0];l.end=true;items.forEach(o=>{if(o.ln===l&&!o.k)o.out=true})}   // el carril más viejo se apaga con un fundido
+  if(fresh.length&&H&&t>nextF){const f=fresh.shift(),ln=lanes.find(l=>!l.end)||newLane();place(ln,f.c,rnd(-R*.35,R*.35),true);nextF=t+700}   // la imagen que abriste se suma al carril, con fundido lento
+  for(const l of lanes)if(!l.end&&H&&ready.length&&(!l.last||l.last.dead||l.last.s+R>l.last.m+l.gap)){l.last=place(l,ready.shift(),-R-B);l.gap=rnd(.05,.9)*B}
   refill();g.clearRect(0,0,W,H);
-  for(let k=items.length-1;k>=0;k--){const o=items[k];o.age+=dt;
-   let v=1,s=1;if(o.em){v=1+1.8*Math.exp(-o.age/1.8);const q=Math.min(1,o.age/3.2);s=o.em+(1-o.em)*(1-Math.pow(1-q,3))}
-   if(!RM){o.x+=o.vx*dt*v;o.y+=o.vy*dt*v;o.r+=o.vr*dt}
-   o.a=o.out?o.a-dt*.7:Math.min(1,o.a+dt*.3);if(o.out&&o.a<=0||o.age>150){items.splice(k,1);continue}
-   const m=Math.max(o.w,o.h),on=o.x>-m&&o.x<W+m&&o.y>-m&&o.y<H+m;if(on)o.seen=true;
-   if(o.seen&&!on){items.splice(k,1);continue}
-   g.save();g.globalAlpha=.9*o.a;g.translate(o.x,o.y);g.rotate(o.r);g.drawImage(o.c,-o.w*s/2,-o.h*s/2,o.w*s,o.h*s);g.restore()}
+  for(let k=items.length-1;k>=0;k--){const o=items[k],l=o.ln;o.age+=dt;
+   if(!RM){o.s+=l.sp*o.sm*dt;o.r+=o.vr*dt}
+   o.a=o.out?o.a-dt*.35:Math.min(1,o.a+dt*.3);
+   if(o.out&&o.a<=0||o.s>R+o.m||o.age>200){o.dead=true;items.splice(k,1);continue}
+   const x=W/2+l.n[0]*(l.p+o.jit)+l.d[0]*o.s,y=H/2+l.n[1]*(l.p+o.jit)+l.d[1]*o.s;
+   g.save();g.globalAlpha=.9*o.a;g.translate(x,y);g.rotate(o.r);g.drawImage(o.c,-o.w/2,-o.h/2,o.w,o.h);g.restore()}
+  for(let i=lanes.length-1;i>=0;i--)if(lanes[i].end&&!items.some(o=>o.ln===lanes[i]))lanes.splice(i,1);
  })(t0);
  if(window.__CARTEST)window.__CARTEST.distort=distort;
 })();
@@ -837,6 +850,7 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
 })();
 </script>
 <script>
+{const ct=document.getElementById('cat');ct.addEventListener('click',()=>{ct.classList.remove('hit');void ct.offsetWidth;ct.classList.add('hit')})}
 addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()},true);
 function startAdmin(){
 
