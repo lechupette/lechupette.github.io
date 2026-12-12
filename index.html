@@ -807,29 +807,45 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
  document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i)load(i.currentSrc||i.src,im=>{viewed.push(im);if(viewed.length>6)viewed.shift();job(distort(im,t=>fresh.push({c:t})),true)},true)});
  // reposición: mantiene unas pocas baldosas listas, cada una con una distorsión nueva al azar
  function refill(){S=__Q.S;if(__Q.lanes>=2&&fails<6&&srcs.length&&ready.length+inflight<6&&Q.length<2){inflight++;const gn=distort(pick(srcs),t=>{ready.push(t);inflight--});gn.err=()=>{inflight--;fails++};job(gn)}}
- // Dos carriles horizontales: lo que abrís va de izquierda a derecha; lo que aparece solo, de derecha a izquierda.
+ // Doblez 3D leve: la imagen no rota en el plano; se dibuja en tiras que se achican hacia donde apunta (perspectiva) y crecen hacia atrás
+ function tilted(x,c,w,h,axis,dir,tilt){
+  const hor=axis=='x',L=hor?w:h,n=__Q.t>=2?Math.max(14,Math.min(60,Math.round(L/6))):Math.max(10,Math.min(28,Math.round(L/12))),cw=c.width,ch=c.height,cf=1-.5*tilt,sc=[];let sum=0;
+  for(let i=0;i<n;i++){const u=(i+.5)/n,v=dir>0?u-.5:.5-u,q=1-tilt*v;sc.push(q);sum+=q}
+  let pos=-L*cf/2;
+  for(let i=0;i<n;i++){const q=sc[i],dl=q*L*cf/sum;
+   if(hor)x.drawImage(c,i*cw/n,0,cw/n,ch,pos,-h*q/2,dl+.8,h*q);else x.drawImage(c,0,i*ch/n,cw,ch/n,-w*q/2,pos,w*q,dl+.8);pos+=dl}}
+ // Dos carriles: "abiertos" y "solos". Modo horizontal: abiertos →, solos ←. A veces modo vertical: uno sube y el otro baja, por los márgenes laterales.
  // Tamaños relativos a la pantalla, pocas baldosas a la vez y arranque vacío, para no colmar el fondo.
- const items=[];let W=0,H=0,yA=.2,yB=.8,nextY=0,nextA=performance.now()+4e3,nextV=performance.now()+rnd(25e3,40e3),t0=performance.now();
- const pickY=()=>{const top=Math.random()<.5;yA=top?rnd(.1,.32):rnd(.68,.9);yB=top?rnd(.68,.9):rnd(.1,.32)};pickY();
- function place(c,dir,kind){const asp=c.width/c.height,L=Math.max(120,Math.min(W,H)*rnd(.3,.44)),w=asp>=1?L:L*asp,h=asp>=1?L/asp:L;
-  items.push({c,w,h,dir,kind,x:dir>0?-w/2-4:W+w/2+4,y:H*(kind=='v'?yB:yA)+rnd(-.04,.04)*H,sp:(kind=='v'?rnd(34,52):rnd(24,42))*rnd(.9,1.12),r:rnd(-.1,.1),a:0,age:0})}
+ const items=[];let W=0,H=0,mode='h',vdir=-1,lane={a:.2,v:.8},nextY=performance.now()+rnd(35e3,60e3),nextA=performance.now()+4e3,nextV=performance.now()+rnd(25e3,40e3),t0=performance.now();
+ function pickLanes(){
+  if(mode=='h'){const top=Math.random()<.5;lane={a:top?rnd(.1,.32):rnd(.68,.9),v:top?rnd(.68,.9):rnd(.1,.32)}}
+  else{const gr=document.getElementById('g').getBoundingClientRect(),m=gr.left>70&&W-gr.right>70,xl=m?gr.left/2:W*.12,xr=m?(W+gr.right)/2:W*.88,sw=Math.random()<.5;vdir=Math.random()<.5?-1:1;lane={a:(sw?xl:xr)/W,v:(sw?xr:xl)/W}}}
+ pickLanes();
+ const ext=o=>o.axis=='x'?W:H,size=o=>o.axis=='x'?o.w:o.h;
+ function place(c,kind){const asp=c.width/c.height,L=Math.max(120,Math.min(W,H)*rnd(.3,.44)),w=asp>=1?L:L*asp,h=asp>=1?L/asp:L,vm=mode=='v',dir=vm?(kind=='v'?vdir:-vdir):(kind=='v'?1:-1),f=kind=='v'?lane.v:lane.a;
+  const o={c,w,h,dir,kind,axis:vm?'y':'x',trav:0,sp:(kind=='v'?rnd(34,52):rnd(24,42))*rnd(.9,1.12),tilt:rnd(.14,.26),ph:rnd(0,6.3),a:0,age:0};
+  if(vm){o.x=W*f+rnd(-.03,.03)*W;o.y=dir>0?-h/2-4:H+h/2+4}else{o.y=H*f+rnd(-.04,.04)*H;o.x=dir>0?-w/2-4:W+w/2+4}
+  items.push(o)}
  (function frame(t){requestAnimationFrame(frame);
   const dt=Math.min(.05,(t-t0)/1000);t0=t;
   if(W!=innerWidth||H!=innerHeight||RS!=__Q.rs){W=innerWidth;H=innerHeight;RS=__Q.rs;cv.width=Math.round(W*RS);cv.height=Math.round(H*RS)}
-  if(t>nextY){pickY();nextY=t+rnd(45e3,70e3)}
+  if(t>nextY){mode=Math.random()<.4?'v':'h';pickLanes();nextY=t+rnd(35e3,60e3)}
   const amb=items.filter(o=>o.kind=='a'),car=items.filter(o=>o.kind=='v');
-  // solos (derecha→izquierda): máximo 2 (1 en pantallas angostas) y el anterior ya tiene que haber avanzado bastante
-  if(H&&__Q.lanes>=2&&ready.length&&amb.length<(W<900?1:2)&&t>nextA){const l=amb[amb.length-1];if(!l||l.x<W-l.w*rnd(1.6,2.6)-W*.12){place(ready.shift(),-1,'a');nextA=t+rnd(5e3,12e3)}}
-  // abiertos (izquierda→derecha): de a uno por vez en la entrada; de vez en cuando vuelve a pasar uno ya visto, con otra distorsión
+  // solos: máximo 2 (1 en pantallas angostas); el anterior ya tiene que haber avanzado bastante
+  if(H&&__Q.lanes>=2&&ready.length&&t>nextA){const l=amb[amb.length-1];if(!l||l.trav>size(l)*rnd(1.6,2.6)+ext(l)*.12){place(ready.shift(),'a');nextA=t+rnd(5e3,12e3)}}
+  // abiertos: de a uno por vez en la entrada; de vez en cuando vuelve a pasar uno ya visto, con otra distorsión
   if(!__Q.lanes)fresh.length=0;
-  if(fresh.length&&H&&car.length<2){const l=car[car.length-1];if(!l||l.x>l.w*.5+W*.1)place(fresh.shift().c,1,'v')}
-  if(H&&viewed.length&&__Q.lanes&&t>nextV){nextV=t+rnd(25e3,45e3);if(!fresh.length&&!car.length)job(distort(pick(viewed),tt=>fresh.push({c:tt})))}
+  if(fresh.length&&H){const l=car[car.length-1];if(!l||l.trav>size(l)*1.1+ext(l)*.04)place(fresh.shift().c,'v')}
+  if(H&&viewed.length&&__Q.lanes&&t>nextV){nextV=t+rnd(25e3,45e3);if(!fresh.length)job(distort(pick(viewed),tt=>fresh.push({c:tt})))}
   refill();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(RS,0,0,RS,0,0);
-  for(let k=items.length-1;k>=0;k--){const o=items[k];o.age+=dt;if(!RM)o.x+=o.dir*o.sp*dt;o.a=Math.min(1,o.a+dt*.5);
-   if((o.dir>0?o.x-o.w/2>W:o.x+o.w/2<0)||o.age>(RM?30:400)){items.splice(k,1);continue}
-   g.save();g.globalAlpha=.9*o.a;g.translate(o.x,o.y);g.rotate(o.r);g.drawImage(o.c,-o.w/2,-o.h/2,o.w,o.h);g.restore()}
+  for(let k=items.length-1;k>=0;k--){const o=items[k];o.age+=dt;
+   if(!RM){const d=o.sp*dt;o.trav+=d;if(o.axis=='x')o.x+=o.dir*d;else o.y+=o.dir*d}
+   o.a=Math.min(1,o.a+dt*.5);
+   const gone=o.axis=='x'?(o.dir>0?o.x-o.w/2>W:o.x+o.w/2<0):(o.dir>0?o.y-o.h/2>H:o.y+o.h/2<0);
+   if(gone||o.age>(RM?30:400)){items.splice(k,1);continue}
+   g.save();g.globalAlpha=.9*o.a;g.translate(o.x,o.y);tilted(g,o.c,o.w,o.h,o.axis,o.dir,o.tilt*(1+.35*Math.sin(o.age*.6+o.ph)));g.restore()}
  })(t0);
- if(window.__CARTEST){__CARTEST.distort=distort;__CARTEST.items=items}
+ if(window.__CARTEST){__CARTEST.distort=distort;__CARTEST.items=items;__CARTEST.tilted=tilted;__CARTEST.setMode=m=>{mode=m;pickLanes()}}
 })();
 </script>
 <script>// ---- Marco de madera roja: una textura 96x96 (veta en el sentido de cada lado, ingletes a 45°, bisel) usada con border-image ----
