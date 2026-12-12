@@ -115,15 +115,20 @@ body.sn main,body.sn #eye,body.sn .fish,body.sn .leaf,body.sn #help,body.sn #fx{
 #adm .card{height:auto;min-height:0;overflow:visible;cursor:auto}
 body.admo{overflow:hidden}
 #car{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#ov{padding:4vh 2vw 0}
+#ctl{margin-bottom:0}
+#ov.cat-on>div{display:flex;flex-direction:column;align-items:center;height:100%;width:100%}
+#ov.cat-on #ctl{margin-top:auto}
+#shot,#unban{margin-bottom:2vh}
 #cat{width:min(710px,92vw,calc(46vh*1.42));height:auto;aspect-ratio:710/500;transform-origin:50% 100%;animation:tosco 1.5s steps(1,end) infinite}
-@keyframes tosco{0%{transform:none;filter:none}38%{transform:scale(.9,.78);filter:brightness(.85)}78%{transform:none;filter:none}}
-#cat:active{animation:none;transform:scale(.9,.78);filter:brightness(.85)}
+@keyframes tosco{0%{transform:none}38%{transform:scale(.9,.78)}78%{transform:none}}
+#cat:active{animation:none;transform:scale(.94,.5)}
 #cat.hit{animation:golpe 1.1s steps(1,end) 1}
-@keyframes golpe{0%{transform:scale(.9,.78);filter:brightness(.85)}60%{transform:none;filter:none}}
+@keyframes golpe{0%{transform:scale(.94,.5)}60%{transform:none}}
 @media (prefers-reduced-motion:reduce){#cat,#cat.hit{animation:none}}
 #shot,#unban{font-size:clamp(20px,7vw,60px);padding:clamp(8px,2.4vw,16px) clamp(14px,4vw,32px);letter-spacing:clamp(1px,.5vw,3px)}
 #cyl{--c:min(clamp(260px,38vw,420px),68vw,40vh);width:var(--c);height:var(--c);min-width:0;min-height:0}
-@media (max-height:520px){#ov{padding:2vh 2vw}#ctl{min-height:0;margin-bottom:0}}
+@media (max-height:520px){#ov{padding:2vh 2vw 0}#ctl{min-height:0}#shot,#unban{margin-bottom:1vh}}
 img{-webkit-user-drag:none;user-select:none}
 .card,#lupa,.c-lupa{border:8px solid #6b0f1a;border-image:var(--wood) 12 stretch;background-clip:padding-box}
 </style><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
@@ -798,44 +803,33 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
  new MutationObserver(()=>{const l=[...document.querySelectorAll('#g img')].sort(()=>Math.random()-.5).slice(0,10);
   srcs.length=0;l.forEach(i=>load(i.currentSrc||i.src,im=>srcs.push(im)))}).observe(document.getElementById('g'),{childList:true});
  // al abrir una imagen de la galería se prepara su baldosa con prioridad
- document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i){const card=i.closest('.card');load(i.currentSrc||i.src,(im,hi)=>job(distort(im,t=>fresh.push({c:t,card})),true),true)}});
+ const viewed=[];
+ document.getElementById('g').addEventListener('click',e=>{const i=e.target.closest('.card img');if(i)load(i.currentSrc||i.src,im=>{viewed.push(im);if(viewed.length>6)viewed.shift();job(distort(im,t=>fresh.push({c:t})),true)},true)});
  // reposición: mantiene unas pocas baldosas listas, cada una con una distorsión nueva al azar
- function refill(){S=__Q.S;if(__Q.lanes&&fails<6&&srcs.length&&ready.length+inflight<6&&Q.length<2){inflight++;const gn=distort(pick(srcs),t=>{ready.push(t);inflight--});gn.err=()=>{inflight--;fails++};job(gn)}}
- const items=[],lanes=[];let W=0,H=0,laneT=pick([1,2]),nextT=performance.now()+rnd(8e3,16e3),nextF=0,t0=performance.now();
- const cardBase=()=>{const cd=document.querySelector('#g .card'),r=cd&&cd.getBoundingClientRect();return r&&r.width>20?Math.max(r.width,r.height):Math.max(240,H*.36)};
- // más grandes que una card, cada una con la proporción de su imagen; desordenadas: desvío lateral, giro y velocidad propios
- function place(ln,c,s,big){const asp=c.width/c.height,L=Math.min(cardBase()*rnd(1.12,1.4)*(big?1.1:1),Math.max(W,H)*.75),w=asp>=1?L:L*asp,h=asp>=1?L/asp:L;
-  const o={c,w,h,m:Math.max(w,h),ln,s,jit:rnd(-.12,.12)*L,r:rnd(-.14,.14),vr:rnd(-.012,.012),sm:rnd(.85,1.15),a:0,age:0,k:!!big};items.push(o);return o}
- // un carril = un flujo lento en una dirección (más horizontal que vertical), con huecos irregulares entre baldosas
- function newLane(){const gr=document.getElementById('g').getBoundingClientRect(),R=Math.hypot(W,H)/2,B=cardBase();
-  // vertical (65%): un carril por margen lateral de la galería, donde se ve entero; si no hay margen o está ocupado, horizontal
-  const free=[gr.left>100?-1:0,W-gr.right>100?1:0].filter(Boolean).filter(sd=>!lanes.some(l=>!l.end&&l.side==sd)),vt=free.length&&Math.random()<.65,side=vt?pick(free):0;
-  const th=vt?(Math.random()<.5?1:-1)*Math.PI/2+rnd(-.2,.2):(Math.random()<.5?0:Math.PI)+rnd(-.3,.3),d=[Math.cos(th),Math.sin(th)],n=[-d[1],d[0]];
-  let p=rnd(-.3,.3)*Math.min(W,H);if(vt)p=((side<0?gr.left/2:(W+gr.right)/2)-W/2)/n[0];
-  const ln={d,n,side,sp:rnd(26,55),p,last:null,gap:rnd(.05,.9)*B,born:performance.now(),life:rnd(25e3,50e3),end:false};
-  lanes.push(ln);let s=-R*.55+rnd(0,.4)*B;while(s<R*.8&&ready.length){const o=place(ln,ready.shift(),s);ln.last=o;s+=o.m+rnd(.05,.9)*B}   // arranca con algunas baldosas ya a lo largo del carril
-  return ln}
+ function refill(){S=__Q.S;if(__Q.lanes>=2&&fails<6&&srcs.length&&ready.length+inflight<6&&Q.length<2){inflight++;const gn=distort(pick(srcs),t=>{ready.push(t);inflight--});gn.err=()=>{inflight--;fails++};job(gn)}}
+ // Dos carriles horizontales: lo que abrís va de izquierda a derecha; lo que aparece solo, de derecha a izquierda.
+ // Tamaños relativos a la pantalla, pocas baldosas a la vez y arranque vacío, para no colmar el fondo.
+ const items=[];let W=0,H=0,yA=.2,yB=.8,nextY=0,nextA=performance.now()+4e3,nextV=performance.now()+rnd(25e3,40e3),t0=performance.now();
+ const pickY=()=>{const top=Math.random()<.5;yA=top?rnd(.1,.32):rnd(.68,.9);yB=top?rnd(.68,.9):rnd(.1,.32)};pickY();
+ function place(c,dir,kind){const asp=c.width/c.height,L=Math.max(120,Math.min(W,H)*rnd(.3,.44)),w=asp>=1?L:L*asp,h=asp>=1?L/asp:L;
+  items.push({c,w,h,dir,kind,x:dir>0?-w/2-4:W+w/2+4,y:H*(kind=='v'?yB:yA)+rnd(-.04,.04)*H,sp:(kind=='v'?rnd(34,52):rnd(24,42))*rnd(.9,1.12),r:rnd(-.1,.1),a:0,age:0})}
  (function frame(t){requestAnimationFrame(frame);
   const dt=Math.min(.05,(t-t0)/1000);t0=t;
   if(W!=innerWidth||H!=innerHeight||RS!=__Q.rs){W=innerWidth;H=innerHeight;RS=__Q.rs;cv.width=Math.round(W*RS);cv.height=Math.round(H*RS)}
-  const R=Math.hypot(W,H)/2,B=cardBase(),LT=Math.min(laneT,__Q.lanes);
-  if(t>nextT){laneT=pick([0,1,1,2,2]);nextT=t+rnd(9e3,18e3)}
-  lanes.forEach(l=>{if(!l.end&&t-l.born>l.life)l.end=true});
-  const act=lanes.filter(l=>!l.end);
-  if(H&&act.length<LT&&ready.length)newLane();
-  if(act.length>LT){const l=act[0];l.end=true;items.forEach(o=>{if(o.ln===l&&!o.k)o.out=true})}   // el carril más viejo se apaga con un fundido
-  if(!__Q.lanes)fresh.length=0;if(fresh.length&&H&&t>nextF){const f=fresh.shift(),ln=lanes.find(l=>!l.end)||newLane();place(ln,f.c,rnd(-R*.35,R*.35),true);nextF=t+700}   // la imagen que abriste se suma al carril, con fundido lento
-  for(const l of lanes)if(!l.end&&H&&ready.length&&(!l.last||l.last.dead||l.last.s+R>l.last.m+l.gap)){l.last=place(l,ready.shift(),-R-B);l.gap=rnd(.05,.9)*B}
+  if(t>nextY){pickY();nextY=t+rnd(45e3,70e3)}
+  const amb=items.filter(o=>o.kind=='a'),car=items.filter(o=>o.kind=='v');
+  // solos (derecha→izquierda): máximo 2 (1 en pantallas angostas) y el anterior ya tiene que haber avanzado bastante
+  if(H&&__Q.lanes>=2&&ready.length&&amb.length<(W<900?1:2)&&t>nextA){const l=amb[amb.length-1];if(!l||l.x<W-l.w*rnd(1.6,2.6)-W*.12){place(ready.shift(),-1,'a');nextA=t+rnd(5e3,12e3)}}
+  // abiertos (izquierda→derecha): de a uno por vez en la entrada; de vez en cuando vuelve a pasar uno ya visto, con otra distorsión
+  if(!__Q.lanes)fresh.length=0;
+  if(fresh.length&&H&&car.length<2){const l=car[car.length-1];if(!l||l.x>l.w*.5+W*.1)place(fresh.shift().c,1,'v')}
+  if(H&&viewed.length&&__Q.lanes&&t>nextV){nextV=t+rnd(25e3,45e3);if(!fresh.length&&!car.length)job(distort(pick(viewed),tt=>fresh.push({c:tt})))}
   refill();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(RS,0,0,RS,0,0);
-  for(let k=items.length-1;k>=0;k--){const o=items[k],l=o.ln;o.age+=dt;
-   if(!RM){o.s+=l.sp*o.sm*dt;o.r+=o.vr*dt}
-   o.a=o.out?o.a-dt*.35:Math.min(1,o.a+dt*.3);
-   if(o.out&&o.a<=0||o.s>R+o.m||o.age>200){o.dead=true;items.splice(k,1);continue}
-   const x=W/2+l.n[0]*(l.p+o.jit)+l.d[0]*o.s,y=H/2+l.n[1]*(l.p+o.jit)+l.d[1]*o.s;
-   g.save();g.globalAlpha=.9*o.a;g.translate(x,y);g.rotate(o.r);g.drawImage(o.c,-o.w/2,-o.h/2,o.w,o.h);g.restore()}
-  for(let i=lanes.length-1;i>=0;i--)if(lanes[i].end&&!items.some(o=>o.ln===lanes[i]))lanes.splice(i,1);
+  for(let k=items.length-1;k>=0;k--){const o=items[k];o.age+=dt;if(!RM)o.x+=o.dir*o.sp*dt;o.a=Math.min(1,o.a+dt*.5);
+   if((o.dir>0?o.x-o.w/2>W:o.x+o.w/2<0)||o.age>(RM?30:400)){items.splice(k,1);continue}
+   g.save();g.globalAlpha=.9*o.a;g.translate(o.x,o.y);g.rotate(o.r);g.drawImage(o.c,-o.w/2,-o.h/2,o.w,o.h);g.restore()}
  })(t0);
- if(window.__CARTEST)window.__CARTEST.distort=distort;
+ if(window.__CARTEST){__CARTEST.distort=distort;__CARTEST.items=items}
 })();
 </script>
 <script>// ---- Marco de madera roja: una textura 96x96 (veta en el sentido de cada lado, ingletes a 45°, bisel) usada con border-image ----
@@ -877,6 +871,7 @@ function angryCat(){try{audio();const t=AC.currentTime,out=AC.createGain();out.g
  o1.connect(am);o2.connect(am);am.connect(f1);am.connect(f2);f2.connect(g2);f1.connect(mg);g2.connect(mg);mg.connect(out);
  [o1,o2,vib,lf].forEach(o=>{o.start(t+.1);o.stop(t+1.1)})}catch(e){}}
 
+document.getElementById('shot').addEventListener('click',()=>document.getElementById('ov').classList.add('cat-on'));
 {const ct=document.getElementById('cat');ct.addEventListener('pointerdown',angryCat);ct.addEventListener('click',()=>{ct.classList.remove('hit');void ct.offsetWidth;ct.classList.add('hit')})}
 addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()},true);
 function startAdmin(){
