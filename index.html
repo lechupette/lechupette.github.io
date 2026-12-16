@@ -157,6 +157,7 @@ html.lock #ov{touch-action:none}
 .ar circle:nth-of-type(even){animation-delay:.25s}
 @keyframes tosca{0%{visibility:visible}60%{visibility:hidden}}
 @keyframes luz{50%{fill:#8a4a00}}
+#cgd{margin-top:4vh;font:20px Georgia,'Times New Roman',serif;color:#b9b0a8;letter-spacing:1px}
 /* fondo un poco más grande */
 img.L[data-d]:not([data-keep]){scale:1.09}
 @media (prefers-reduced-motion:reduce){.ar,.ar circle{animation:none}}
@@ -264,11 +265,16 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797432678';
+const WORLD_V='1797432964';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
  (function wheel(now){if(!go)return;rot+=(now-last)*.14*Math.min(1,(now-t0)/700);last=now;cyl.style.transition='none';cyl.style.transform=`rotate(${rot}deg)`;requestAnimationFrame(wheel)})(last);
+ // recámaras: se cargan 5 de a una; queda vacía una al azar
+ const e=1+Math.floor(Math.random()*5),bala=cyl.querySelector(':scope>g[transform="translate(100 45)"]');
+ const txt=document.createElement('p');txt.id='cgd';txt.textContent='Cargando...';ov.firstElementChild.append(txt);
+ let full;const lleno=new Promise(r=>full=r);
+ [0,1,2,3,4,5].filter(i=>i&&i!==e).forEach((i,k)=>setTimeout(()=>{const b=bala.cloneNode(true);b.setAttribute('transform',`rotate(${i*60} 100 100) translate(100 45)`);cyl.append(b);burst(AC.currentTime,.35,.04,'bandpass',1800);if(k==3)setTimeout(full,250)},250*(k+1)));
  const s=document.createElement('script');s.src='world.js?v='+WORLD_V;
  s.onerror=()=>{go=false;ov.innerHTML='<div><h1>No cargó.</h1><p>Revisá tu conexión.</p><button id="rl" style="margin-top:22px">reintentar</button></div>';$('#rl').onclick=()=>location.reload()};
  s.onload=async()=>{
@@ -279,6 +285,13 @@ function enter(){
    if(!ok)return s.onerror();
    await new Promise(r=>setTimeout(r,Math.max(0,1400-(performance.now()-t0))));
   }catch(e){return s.onerror()}
+  // frena con la recámara vacía arriba, gatilla en seco y recién ahí entra
+  await lleno;go=false;
+  const fin=Math.ceil((rot+360+e*60)/360)*360-e*60;spin(fin-rot,1100);
+  await new Promise(r=>setTimeout(r,1400));
+  const t=AC.currentTime;burst(t,.9,.035,'highpass',3000);burst(t+.012,.7,.06,'bandpass',900);
+  txt.style.visibility='hidden';
+  await new Promise(r=>setTimeout(r,500));
   const de=document.documentElement;scrollTo(0,0);de.classList.remove('veil');
   go=false;ov.style.transition='opacity .7s';ov.style.opacity='0';setTimeout(()=>{ov.style.display='none';de.classList.remove('lock')},760);setInterval(leaves,LEAF_EVERY)};
  document.body.append(s)}
