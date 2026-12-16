@@ -211,7 +211,7 @@ addEventListener('wheel',e=>{wheelAcc+=e.deltaY*(e.deltaMode==1?16:1)},{passive:
 // ---- Parallax horizontal (mouse + scroll). Solo el ojo se mueve en vertical ----
 let mx=0,my=0;
 addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-let skl=0;(function loop(){if(__Q.t<2&&(skl^=1)){requestAnimationFrame(loop);return}const sy=scrollY,H=document.documentElement.scrollHeight-innerHeight,p=H>0?sy/H:0,o=-(mx+p-.5),m=innerWidth*.06;
+let skl=0;(function loop(){if(__Q.t<2&&(skl^=1)){requestAnimationFrame(loop);return}const sy=scrollY,H=document.documentElement.scrollHeight-innerHeight,p=H>0?sy/H:0,o=-(mx+p-.5)+(matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.sin(performance.now()/3800)*.2),m=innerWidth*.085;
  document.querySelectorAll('.L[data-d]').forEach(el=>{const tv=`${o*el.dataset.d*m}px 0`;if(el._t!==tv){el._t=tv;el.style.translate=tv}});
  {const W2=innerWidth,H2=innerHeight,ry=-my*24-Math.min(sy*.1,H2*.3),bx=110-mx*80,by=H2/2+ry;
   EX=Math.max(60-bx,Math.min(W2-60-bx,EX));EY=Math.max(60-by,Math.min(H2-60-by,EY));   // el centro del lente no sale de la pantalla

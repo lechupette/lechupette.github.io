@@ -133,7 +133,33 @@ body.admo{overflow:hidden}
 #ov.loading>div{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;width:100%}
 img{-webkit-user-drag:none;user-select:none}
 .card,#lupa,.c-lupa{border:8px solid #6b0f1a;border-image:var(--wood) 12 stretch;background-clip:padding-box}
-</style><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
+
+/* bloqueo mientras no está todo listo */
+html.lock,html.lock body{overflow:hidden!important;overscroll-behavior:none}
+html.veil body>*:not(#ov):not(#ban):not(#adm):not(script){visibility:hidden!important}
+html.lock #ov{touch-action:none}
+/* madera carmesí en todos los marcos */
+.card,#lupa,.c-lupa,#help,#fr img,.tb button,#upb,#vpb,#qd,#vd,#qd button,#vd button{border-style:solid!important;border-color:#8e0e2a!important;border-image:var(--wood) 12 stretch!important;background-clip:padding-box}
+#help,#upb,#vpb,.tb button,#qd button,#vd button{border-width:7px!important}
+#qd,#vd{border-width:12px!important}
+#lb:fullscreen #fr img{border:0!important}
+/* gatillo */
+#ov:not(.loading)>div:has(#ctl){display:flex;flex-direction:column;align-items:center;height:100%;width:100%}
+#ov:not(.loading) #ctl{margin-top:auto}
+#shot{border:16px solid #8e0e2a;border-image:var(--wood) 12 stretch;background:#0b0002 padding-box;color:#ec1c3c;font-weight:bold;font-size:clamp(24px,8vw,68px);text-shadow:0 0 14px rgba(236,28,60,.65),0 2px 0 #4a0010;margin-bottom:9vh;filter:drop-shadow(0 0 12px rgba(190,20,50,.45))}
+@media (max-height:520px){#shot{border-width:10px;margin-bottom:3vh;font-size:24px}}
+/* flechas con luces alrededor del gato */
+#catw{position:relative;width:fit-content}
+.ar{display:none;position:absolute;width:clamp(48px,11vmin,100px);translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 0 7px #ff2444);animation:aparece 1.8s ease-in-out infinite both}
+#ov.cat-on:not(.pulled) .ar{display:block}
+.ar circle{fill:#ffe9a8;animation:luz .6s steps(1) infinite}
+.ar circle:nth-of-type(2){animation-delay:.2s}.ar circle:nth-of-type(3){animation-delay:.4s}
+@keyframes aparece{0%,100%{opacity:0;scale:.7}30%,70%{opacity:1;scale:1}}
+@keyframes luz{50%{fill:#7a3b10}}
+/* fondo un poco más grande */
+img.L[data-d]:not([data-keep]){scale:1.09}
+@media (prefers-reduced-motion:reduce){.ar,.ar circle{animation:none}}
+</style><script>if(location.hash!=='#admin'){document.documentElement.classList.add('lock','veil');history.scrollRestoration='manual'}</script><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
 window.__Q=(function(){
  const n=navigator,cn=n.connection||{},sm=Math.min(screen.width,screen.height),mem=n.deviceMemory||8,cpu=n.hardwareConcurrency||8;
  const mk=t=>({t,z:t<2||innerWidth<=1100?'-s':'',sun:[.25,.38,.5][t],dpr:[1,1.5,2][t],S:[160,224,320][t],lanes:[0,1,2][t],rs:[.5,.7,1][t]});
@@ -184,7 +210,7 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot">APRETAR EL GATILLO</button><img id="cat" src="imagenes/parallax/gatillo.png" alt=""></div>
+ <div id="ctl"><button id="shot">APRETAR EL GATILLO</button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><svg class="ar" viewBox="0 0 100 60" style="left:7%;top:55%;rotate:0deg;animation-delay:0s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:16%;top:10%;rotate:35deg;animation-delay:0.3s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:50%;top:0%;rotate:90deg;animation-delay:0.6s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:84%;top:10%;rotate:145deg;animation-delay:0.9s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:93%;top:55%;rotate:180deg;animation-delay:1.2s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
@@ -222,7 +248,7 @@ let rot=0;const cyl=$('#rg');
 function spin(extra,ms){rot+=extra;cyl.style.transition=`transform ${ms}ms cubic-bezier(.12,.6,.2,1)`;cyl.style.transform=`rotate(${rot}deg)`}
 function unban(){try{localStorage.removeItem('dead')}catch(e){}location.reload()}
 function dead(){$('#ov').innerHTML='<div><h1>BANG.</h1><p>No entrás. Volvé mañana.</p><button id="unban" style="margin-top:22px">desbanear (beta)</button></div>';$('#unban').onclick=unban}
-function pull(){$('#cat').style.pointerEvents='none';
+function pull(){$('#ov').classList.add('pulled');$('#cat').style.pointerEvents='none';
  const hit=Math.random()<1/6,idx=hit?0:1+Math.floor(Math.random()*5),t0=AC.currentTime+.1;
  spin(1440+(((-idx*60-rot)%360)+360)%360,3000);
  let t=0,dt=.045;while(dt<.4){burst(t0+t,.5,.03,'highpass',2500+Math.random()*1500);t+=dt;dt*=1.13}
@@ -237,7 +263,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797379715';
+const WORLD_V='1797430334';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
@@ -247,11 +273,13 @@ function enter(){
  s.onload=async()=>{
   try{
    const dec=Promise.all([...document.querySelectorAll('img.L')].map(i=>i.decode?i.decode().catch(()=>{}):0));
-   const gal=new Promise(r=>{const q=performance.now();(function w(){if(document.querySelector('#g .card')||performance.now()-q>6000)r();else setTimeout(w,100)})()});
-   await Promise.race([Promise.all([dec,gal]),new Promise(r=>setTimeout(r,12000))]);
+   const gal=new Promise(r=>{(function k(){const im=[...document.querySelectorAll('#g .card img')];if(document.querySelector('#g .card')&&im.every(i=>i.complete))r();else setTimeout(k,100)})()});
+   const ok=await Promise.race([Promise.all([dec,gal]).then(()=>true),new Promise(r=>setTimeout(r,30000,false))]);
+   if(!ok)return s.onerror();
    await new Promise(r=>setTimeout(r,Math.max(0,1400-(performance.now()-t0))));
-  }catch(e){}
-  go=false;ov.style.transition='opacity .7s';ov.style.opacity='0';setTimeout(()=>{ov.style.display='none'},760);setInterval(leaves,LEAF_EVERY)};
+  }catch(e){return s.onerror()}
+  const de=document.documentElement;scrollTo(0,0);de.classList.remove('veil');
+  go=false;ov.style.transition='opacity .7s';ov.style.opacity='0';setTimeout(()=>{ov.style.display='none';de.classList.remove('lock')},760);setInterval(leaves,LEAF_EVERY)};
  document.body.append(s)}
 </script><div id="adm">
 <div id="login"><h1>Moderación</h1><form id="lf">
@@ -276,7 +304,7 @@ function enter(){
  const N=96,fw=12,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);
  function side(pts,horiz,lit){
   x.save();x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.clip();
-  x.fillStyle='#7d1422';x.fillRect(0,0,N,N);
+  x.fillStyle='#8e0e2a';x.fillRect(0,0,N,N);
   for(let k=0;k<150;k++){                                   // veta: líneas finas con leve ondulación, claras y oscuras
    const p=rnd(0,N),ph=rnd(0,6.28),f=rnd(.04,.12),am=rnd(.2,1.1),dark=Math.random()<.6;
    x.strokeStyle=dark?`rgba(34,0,6,${rnd(.28,.75)})`:`rgba(206,92,58,${rnd(.22,.6)})`;x.lineWidth=rnd(.5,1.9);x.beginPath();
