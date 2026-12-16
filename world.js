@@ -247,7 +247,7 @@ const SB='https://yntydgijvqfljotkmrwj.supabase.co',KEY='sb_publishable_0RMkaYRn
 const GU=p=>`${SB}/storage/v1/object/public/gallery/${p}`;
 let loading=false;
 async function show(){if(loading)return;loading=true;
- try{const r=await fetch(`${SB}/rest/v1/rpc/random_images`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({n:32})});
+ try{const r=await fetch(`${SB}/rest/v1/rpc/random_images`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({n:[10,18,32][__Q.t]})});
   const l=await r.json();
   if(!Array.isArray(l)||!l.length){console.warn('no hay imágenes aprobadas todavía');loading=false;return}
   $('#g').innerHTML=l.map(p=>`<div class="card bl"><img loading="lazy" decoding="async" src="${GU(p)}" alt="" onerror="console.warn('no carga:',this.src)"></div>`).join('')}
@@ -548,7 +548,7 @@ if(SNIPER_ON&&banUntil()>Date.now())showBan();
  function pump(){if(busy||!Q.length)return;busy=true;setTimeout(()=>{try{if(Q[0].next().done)Q.shift()}catch(e){const d=Q.shift();d.err&&d.err();console.warn('baldosas:',e.name)}busy=false;pump()},35)}
  const job=(gn,hi)=>{hi?Q.unshift(gn):Q.push(gn);pump()};
  function load(src,cb,hi){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>cb(i,hi);i.src=src}
- new MutationObserver(()=>{const l=[...document.querySelectorAll('#g img')].sort(()=>Math.random()-.5).slice(0,10);
+ new MutationObserver(()=>{const l=[...document.querySelectorAll('#g img')].sort(()=>Math.random()-.5).slice(0,__Q.t<2?5:10);
   srcs.length=0;l.forEach(i=>load(i.currentSrc||i.src,im=>srcs.push(im)))}).observe(document.getElementById('g'),{childList:true});
  // al abrir una imagen de la galería se prepara su baldosa con prioridad
  const viewed=[];
