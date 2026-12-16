@@ -139,23 +139,24 @@ html.lock,html.lock body{overflow:hidden!important;overscroll-behavior:none}
 html.veil body>*:not(#ov):not(#ban):not(#adm):not(script){visibility:hidden!important}
 html.lock #ov{touch-action:none}
 /* madera carmesí en todos los marcos */
-.card,#lupa,.c-lupa,#help,#fr img,.tb button,#upb,#vpb,#qd,#vd,#qd button,#vd button{border-style:solid!important;border-color:#8e0e2a!important;border-image:var(--wood) 12 stretch!important;background-clip:padding-box}
+.card,#lupa,.c-lupa,#help,#fr img,.tb button,#upb,#vpb,#qd,#vd,#qd button,#vd button{border-style:solid!important;border-color:#b4001c!important;border-image:var(--wood) 12 stretch!important;background-clip:padding-box}
 #help,#upb,#vpb,.tb button,#qd button,#vd button{border-width:7px!important}
 #qd,#vd{border-width:12px!important}
 #lb:fullscreen #fr img{border:0!important}
 /* gatillo */
 #ov:not(.loading)>div:has(#ctl){display:flex;flex-direction:column;align-items:center;height:100%;width:100%}
 #ov:not(.loading) #ctl{margin-top:auto}
-#shot{border:16px solid #8e0e2a;border-image:var(--wood) 12 stretch;background:#0b0002 padding-box;color:#ec1c3c;font-weight:bold;font-size:clamp(24px,8vw,68px);text-shadow:0 0 14px rgba(236,28,60,.65),0 2px 0 #4a0010;margin-bottom:9vh;filter:drop-shadow(0 0 12px rgba(190,20,50,.45))}
+#shot{border:16px solid #b4001c;border-image:var(--wood) 12 stretch;background:#000 padding-box;font-weight:900;font-size:clamp(30px,10vw,76px);line-height:1.15;margin-bottom:9vh}
+#shot span{display:block;background:var(--veta) 0 0/300px 110px #d80a20;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.5px #ff5a3a;filter:drop-shadow(2px 2px 0 #6a000c) drop-shadow(2px 2px 0 #2a0004)}
 @media (max-height:520px){#shot{border-width:10px;margin-bottom:3vh;font-size:24px}}
-/* flechas con luces alrededor del gato */
+/* flechas 3D con luces, encendido y apagado de golpe */
 #catw{position:relative;width:fit-content}
-.ar{display:none;position:absolute;width:clamp(48px,11vmin,100px);translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 0 7px #ff2444);animation:aparece 1.8s ease-in-out infinite both}
+.ar{display:none;position:absolute;width:clamp(66px,15vmin,130px);translate:-50% -50%;pointer-events:none;animation:tosca 1.5s steps(1,end) infinite}
 #ov.cat-on:not(.pulled) .ar{display:block}
-.ar circle{fill:#ffe9a8;animation:luz .6s steps(1) infinite}
-.ar circle:nth-of-type(2){animation-delay:.2s}.ar circle:nth-of-type(3){animation-delay:.4s}
-@keyframes aparece{0%,100%{opacity:0;scale:.7}30%,70%{opacity:1;scale:1}}
-@keyframes luz{50%{fill:#7a3b10}}
+.ar circle{fill:#fff2a0;stroke:#4a0006;stroke-width:2;animation:luz .5s steps(1,end) infinite}
+.ar circle:nth-of-type(even){animation-delay:.25s}
+@keyframes tosca{0%{visibility:visible}60%{visibility:hidden}}
+@keyframes luz{50%{fill:#8a4a00}}
 /* fondo un poco más grande */
 img.L[data-d]:not([data-keep]){scale:1.09}
 @media (prefers-reduced-motion:reduce){.ar,.ar circle{animation:none}}
@@ -210,7 +211,7 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot">APRETAR EL GATILLO</button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><svg class="ar" viewBox="0 0 100 60" style="left:7%;top:55%;rotate:0deg;animation-delay:0s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:16%;top:10%;rotate:35deg;animation-delay:0.3s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:50%;top:0%;rotate:90deg;animation-delay:0.6s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:84%;top:10%;rotate:145deg;animation-delay:0.9s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg><svg class="ar" viewBox="0 0 100 60" style="left:93%;top:55%;rotate:180deg;animation-delay:1.2s"><path d="M2 18h56V3l40 27-40 27V42H2z" fill="#c4102f" stroke="#ffd36b" stroke-width="3"/><circle cx="16" cy="30" r="5"/><circle cx="36" cy="30" r="5"/><circle cx="56" cy="30" r="5"/></svg></div></div>
+ <div id="ctl"><button id="shot"><span>APRETAR EL GATILLO</span></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><svg width="0" height="0" style="position:absolute"><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a2a"/><stop offset=".5" stop-color="#e00012"/><stop offset="1" stop-color="#93000c"/></linearGradient></svg><svg class="ar" viewBox="0 0 122 82" style="left:8%;top:53%;rotate:-25deg;scale:1 1;animation-delay:0s"><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" transform="translate(0 8)" fill="#5c0008" stroke="#2a0003" stroke-width="3"/><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" fill="url(#arg)" stroke="#4a0006" stroke-width="2.5"/><path d="M13 48C30 24 57 17 84 29L90 15" fill="none" stroke="#ff9a8a" stroke-width="3"/><circle cx="30" cy="39" r="4.5"/><circle cx="49" cy="32" r="4.5"/><circle cx="69" cy="33" r="4.5"/><circle cx="93" cy="43" r="4.5"/></svg><svg class="ar" viewBox="0 0 122 82" style="left:15%;top:9%;rotate:10deg;scale:1 1;animation-delay:-0.75s"><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" transform="translate(0 8)" fill="#5c0008" stroke="#2a0003" stroke-width="3"/><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" fill="url(#arg)" stroke="#4a0006" stroke-width="2.5"/><path d="M13 48C30 24 57 17 84 29L90 15" fill="none" stroke="#ff9a8a" stroke-width="3"/><circle cx="30" cy="39" r="4.5"/><circle cx="49" cy="32" r="4.5"/><circle cx="69" cy="33" r="4.5"/><circle cx="93" cy="43" r="4.5"/></svg><svg class="ar" viewBox="0 0 122 82" style="left:50%;top:-3%;rotate:65deg;scale:1 1;animation-delay:0s"><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" transform="translate(0 8)" fill="#5c0008" stroke="#2a0003" stroke-width="3"/><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" fill="url(#arg)" stroke="#4a0006" stroke-width="2.5"/><path d="M13 48C30 24 57 17 84 29L90 15" fill="none" stroke="#ff9a8a" stroke-width="3"/><circle cx="30" cy="39" r="4.5"/><circle cx="49" cy="32" r="4.5"/><circle cx="69" cy="33" r="4.5"/><circle cx="93" cy="43" r="4.5"/></svg><svg class="ar" viewBox="0 0 122 82" style="left:85%;top:9%;rotate:-10deg;scale:-1 1;animation-delay:-0.75s"><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" transform="translate(0 8)" fill="#5c0008" stroke="#2a0003" stroke-width="3"/><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" fill="url(#arg)" stroke="#4a0006" stroke-width="2.5"/><path d="M13 48C30 24 57 17 84 29L90 15" fill="none" stroke="#ff9a8a" stroke-width="3"/><circle cx="30" cy="39" r="4.5"/><circle cx="49" cy="32" r="4.5"/><circle cx="69" cy="33" r="4.5"/><circle cx="93" cy="43" r="4.5"/></svg><svg class="ar" viewBox="0 0 122 82" style="left:92%;top:53%;rotate:25deg;scale:-1 1;animation-delay:0s"><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" transform="translate(0 8)" fill="#5c0008" stroke="#2a0003" stroke-width="3"/><path d="M4 60C18 22 54 10 82 23L89 6L118 48L72 70L76 50C55 40 28 42 4 60Z" fill="url(#arg)" stroke="#4a0006" stroke-width="2.5"/><path d="M13 48C30 24 57 17 84 29L90 15" fill="none" stroke="#ff9a8a" stroke-width="3"/><circle cx="30" cy="39" r="4.5"/><circle cx="49" cy="32" r="4.5"/><circle cx="69" cy="33" r="4.5"/><circle cx="93" cy="43" r="4.5"/></svg></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
@@ -263,7 +264,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797430334';
+const WORLD_V='1797432678';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
@@ -304,7 +305,7 @@ function enter(){
  const N=96,fw=12,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);
  function side(pts,horiz,lit){
   x.save();x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.clip();
-  x.fillStyle='#8e0e2a';x.fillRect(0,0,N,N);
+  x.fillStyle='#b4001c';x.fillRect(0,0,N,N);
   for(let k=0;k<150;k++){                                   // veta: líneas finas con leve ondulación, claras y oscuras
    const p=rnd(0,N),ph=rnd(0,6.28),f=rnd(.04,.12),am=rnd(.2,1.1),dark=Math.random()<.6;
    x.strokeStyle=dark?`rgba(34,0,6,${rnd(.28,.75)})`:`rgba(206,92,58,${rnd(.22,.6)})`;x.lineWidth=rnd(.5,1.9);x.beginPath();
@@ -322,6 +323,10 @@ function enter(){
  x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=1.5;x.strokeRect(fw-.75,fw-.75,N-2*fw+1.5,N-2*fw+1.5);   // canto interior
  x.strokeStyle='rgba(255,190,170,.35)';x.lineWidth=1;x.strokeRect(.5,.5,N-1,N-1);                    // brillo exterior
  document.documentElement.style.setProperty('--wood','url('+c.toDataURL()+')');
+ {const g=document.createElement('canvas');g.width=256;g.height=96;const y=g.getContext('2d');y.fillStyle='#d80a20';y.fillRect(0,0,256,96);
+  for(let k=0;k<70;k++){const p=rnd(0,96),ph=rnd(0,6.28),d=Math.random()<.65;y.strokeStyle=d?`rgba(70,0,6,${rnd(.45,.9)})`:`rgba(255,110,50,${rnd(.35,.75)})`;y.lineWidth=rnd(1.2,4);y.beginPath();
+   for(let t=0;t<=256;t+=8){const Y=p+Math.sin(t*.049+ph)*2.2;t?y.lineTo(t,Y):y.moveTo(t,Y)}y.stroke()}
+  document.documentElement.style.setProperty('--veta','url('+g.toDataURL()+')')}
 })();
 </script>
 <script>
