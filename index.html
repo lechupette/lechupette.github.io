@@ -246,6 +246,14 @@ function fanSnd(on){if(!AC)return;const n=AC.currentTime;
  if(on){const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=AC.createGain();g.gain.value=0;const l=AC.createOscillator();l.frequency.value=34;const lg=AC.createGain();lg.gain.value=.12;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(AC.destination);s.start();l.start();g.gain.linearRampToValueAtTime(.35,n+1.5);fanN={s,l,g}}
  else if(fanN){const{s,l,g}=fanN;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+1);s.stop(n+1.1);l.stop(n+1.1);fanN=null}}
 
+// ---- Disparo de revólver sintetizado ----
+function tiro(){const t=AC.currentTime+.02,sr=AC.sampleRate,out=AC.createDynamicsCompressor();out.threshold.value=-6;out.ratio.value=12;out.attack.value=.002;out.release.value=.25;const vol=AC.createGain();vol.gain.value=1.28;out.connect(vol);vol.connect(AC.destination);
+ const sat=AC.createWaveShaper();sat.curve=Float32Array.from({length:1024},(_,i)=>Math.tanh((i/511.5-1)*4));sat.connect(out);
+ const eco=AC.createConvolver(),ir=AC.createBuffer(2,sr*1.4|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.5)}eco.buffer=ir;const eg=AC.createGain();eg.gain.value=.3;sat.connect(eco);eco.connect(eg);eg.connect(out);
+ const ruido=(g,dur,type,f)=>{const s=AC.createBufferSource();s.buffer=NB;const q=AC.createBiquadFilter();q.type=type;q.frequency.value=f;const v=AC.createGain();v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(q);q.connect(v);v.connect(sat);s.start(t,Math.random());s.stop(t+dur)};
+ ruido(3,.06,'highpass',900);ruido(2.5,.22,'lowpass',3500);ruido(2,.6,'lowpass',600);
+ const o=AC.createOscillator(),v=AC.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(38,t+.28);v.gain.setValueAtTime(1.6,t);v.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(v);v.connect(sat);o.start(t);o.stop(t+.45)}
+
 // ---- Ruleta: botón -> gatito (gatillo) -> barril girando ----
 let rot=0;const cyl=$('#rg');
 function spin(extra,ms){rot+=extra;cyl.style.transition=`transform ${ms}ms cubic-bezier(.12,.6,.2,1)`;cyl.style.transform=`rotate(${rot}deg)`}
@@ -256,7 +264,7 @@ function pull(){$('#ov').classList.add('pulled');$('#cat').style.pointerEvents='
  spin(1440+(((-idx*60-rot)%360)+360)%360,3000);
  let t=0,dt=.045;while(dt<.4){burst(t0+t,.5,.03,'highpass',2500+Math.random()*1500);t+=dt;dt*=1.13}
  setTimeout(()=>{
-  if(hit){burst(AC.currentTime,1,.6,'lowpass',1800);try{localStorage.setItem('dead',Date.now()+864e5)}catch(e){}setTimeout(dead,700)}
+  if(hit){tiro();try{localStorage.setItem('dead',Date.now()+864e5)}catch(e){}setTimeout(dead,700)}
   else{burst(AC.currentTime,.5,.04,'highpass',1500);setTimeout(enter,700)}
  },3300)}
 $('#shot').onclick=()=>{audio();burst(AC.currentTime,.6,.05,'highpass',2000);spin(180,900);$('#shot').style.display='none';$('#cat').style.display='block'};
@@ -266,7 +274,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797433122';
+const WORLD_V='1797433262';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
@@ -275,9 +283,15 @@ function enter(){
  const e=1+Math.floor(Math.random()*5),bala=cyl.querySelector(':scope>g[transform="translate(100 45)"]');
  const txt=document.createElement('p');txt.id='cgd';txt.textContent='Cargando...';ov.firstElementChild.append(txt);
  let full;const lleno=new Promise(r=>full=r);
- [0,1,2,3,4,5].filter(i=>i&&i!==e).forEach((i,k)=>setTimeout(()=>{const b=bala.cloneNode(true);b.setAttribute('transform',`rotate(${i*60} 100 100) translate(100 45)`);cyl.append(b);burst(AC.currentTime,.35,.04,'bandpass',1800);if(k==3)setTimeout(full,250)},250*(k+1)));
+ [0,1,2,3,4,5].filter(i=>i&&i!==e).forEach((i,k)=>setTimeout(()=>{const b=bala.cloneNode(true);b.setAttribute('transform',`rotate(${i*60} 100 100) translate(100 45)`);cyl.append(b);burst(AC.currentTime,.35,.04,'bandpass',1800);if(k==3)setTimeout(full,250)},550*(k+1)));
  const s=document.createElement('script');s.src='world.js?v='+WORLD_V;
- s.onerror=()=>{go=false;ov.innerHTML='<div><h1>No cargó.</h1><p>Revisá tu conexión.</p><button id="rl" style="margin-top:22px">reintentar</button></div>';$('#rl').onclick=()=>location.reload()};
+ let roto=false;
+ const fallo=async()=>{if(roto)return;roto=true;await lleno;
+  const u=bala.cloneNode(true);u.setAttribute('transform',`rotate(${e*60} 100 100) translate(100 45)`);await new Promise(r=>setTimeout(r,550));cyl.append(u);burst(AC.currentTime,.35,.04,'bandpass',1800);
+  await new Promise(r=>setTimeout(r,500));go=false;spin(Math.ceil((rot+360+e*60)/360)*360-e*60-rot,1100);
+  await new Promise(r=>setTimeout(r,1500));tiro();ov.innerHTML='';
+  await new Promise(r=>setTimeout(r,900));ov.innerHTML='<div><h1>BANG.</h1><p>No cargó. Revisá tu conexión.</p><button id="rl" style="margin-top:22px">reintentar</button></div>';$('#rl').onclick=()=>location.reload()};
+ s.onerror=fallo;
  s.onload=async()=>{
   try{
    const dec=Promise.all([...document.querySelectorAll('img.L')].map(i=>i.decode?i.decode().catch(()=>{}):0));
@@ -290,7 +304,7 @@ function enter(){
   await lleno;go=false;
   const fin=Math.ceil((rot+360+e*60)/360)*360-e*60;spin(fin-rot,1100);
   await new Promise(r=>setTimeout(r,1400));
-  const t=AC.currentTime;burst(t,.9,.035,'highpass',3000);burst(t+.012,.7,.06,'bandpass',900);
+  const t=AC.currentTime;burst(t,1.8,.035,'highpass',3000);burst(t+.012,2,.07,'bandpass',900);
   txt.style.visibility='hidden';
   await new Promise(r=>setTimeout(r,500));
   const de=document.documentElement;scrollTo(0,0);de.classList.remove('veil');
