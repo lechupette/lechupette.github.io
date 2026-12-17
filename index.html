@@ -164,9 +164,6 @@ html.lock #ov{touch-action:none}
 #br-der{animation-delay:-1.2s}#br-der .mano{animation-delay:-1.55s}#br-abajo{animation-delay:-.7s}
 #catw{position:relative}
 #ov.cat-on #cat{display:block;width:var(--g);margin:0 auto var(--b);position:relative;z-index:1}
-.hoyo{display:none;position:absolute;left:50%;translate:-50% 0;width:calc(var(--g)*1.6);max-width:none;bottom:calc(var(--b) - var(--g)*.24);pointer-events:none}
-.hf{z-index:2}
-#ov.cat-on .hoyo{display:block}
 @media (prefers-reduced-motion:reduce){.br,.br .mano,.br .dedo{animation:none}}
 #cgd{margin-top:4vh;font:20px Georgia,'Times New Roman',serif;color:#b9b0a8;letter-spacing:1px}
 /* fondo un poco más grande */
@@ -180,7 +177,8 @@ body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 #shot img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #shot:active{transform:none}#shot:active .placa{transform:translateY(1.5%) scale(.97);filter:brightness(.8)}
 /* la trampilla va sobre la base de la página; el brazo de abajo sale de atrás del tambor */
-#ov{--b:calc(var(--g)*.24)!important}
+#ov{--b:0px!important}
+@media (orientation:portrait){#ov{--g:min(420px,46vw,34vh)!important}}
 svg:has(#rg){position:relative;z-index:3}
 #ov #ap-abajo{z-index:4}
 </style><script>if(location.hash!=='#admin'){document.documentElement.classList.add('lock','veil');history.scrollRestoration='manual'}</script><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
@@ -234,7 +232,7 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-gatillo.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div><img class="hoyo" src="imagenes/parallax/hoyo.webp" alt=""><img class="hoyo hf" src="imagenes/parallax/hoyo-frente.webp" alt=""></div></div>
+ <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-gatillo.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo-largo.webp" alt="" style="inset:auto;top:0;left:-160.85%;width:260.85%;height:600.00%"><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
@@ -293,8 +291,8 @@ $('#cat').onpointerdown=pull;
 // ---- Los brazos apuntan al gato ----
 {const cat=$('#cat'),rad=Math.PI/180;
  // tip: punta del dedo (fracción), dedo/eje: ángulos naturales, largo: brazo en anchos, ar: alto/ancho
- const B={izq:{tip:[.997,.942],dedo:33,eje:20,largo:1.06,ar:518/810,lados:[36,40,44,48],d:.76,min:1.15},
-  der:{tip:[.004,.940],dedo:155,eje:162,largo:1.06,ar:533/750,lados:[144,140,136,132],d:.76,min:1.15},
+ const B={izq:{tip:[.997,.942],dedo:33,eje:20,largo:1.06,ar:518/810,lados:[46,50,54],d:.82,min:1.15},
+  der:{tip:[.004,.940],dedo:155,eje:162,largo:1.06,ar:533/750,lados:[134,130,126],d:.82,min:1.15},
   abajo:{tip:[.760,.005],dedo:-83,eje:-61,largo:.87,ar:417/544,lados:[90],d:.62,min:.9}};
  const apunta=()=>{let ang;const g=cat.offsetWidth;if(!g)return;const r=cat.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.bottom-cat.offsetHeight/2;
   for(const k in B){const a=B[k],ap=$('#ap-'+k),br=ap.firstElementChild;let best;
@@ -303,8 +301,8 @@ $('#cat').onpointerdown=pull;
     const dist=Math.min(c>.05?tx/c:c<-.05?(tx-innerWidth)/c:1e9,s>.05?ty/s:s<-.05?(ty-innerHeight)/s:1e9);
     const n=dist*1.35/a.largo,w=Math.max(g*a.min,n),nota=Math.abs(n-g*1.35);if(!best||nota<best.nota)best={w,tx,ty,gi,nota,th}}
    if(k==='izq')ang=best.th;
-   // el peludo entra desde abajo a la izquierda; el corte queda bajo el borde de la pantalla
-   if(k==='abajo'){best.gi=14;best.tx=cx-g*.66;best.ty=cy-g*.08;best.w=Math.max(g*.85,(innerHeight-best.ty)*1.75)}
+   // el peludo entra de costado desde la izquierda, con la punta del dedo hacia el centro del gato
+   if(k==='abajo'){const gi=12-(-68.2),f=(a.dedo+gi)*rad,d=g*.62;best.gi=gi;best.tx=cx-Math.cos(f)*d;best.ty=cy-Math.sin(f)*d;best.w=g*.9}
    const h=best.w*br.dataset.ar;
    Object.assign(ap.style,{width:best.w+'px',left:best.tx-a.tip[0]*best.w+'px',top:best.ty-a.tip[1]*h+'px',transformOrigin:a.tip[0]*100+'% '+a.tip[1]*100+'%',transform:`rotate(${best.gi}deg)`})}};
  new ResizeObserver(apunta).observe(cat);addEventListener('resize',apunta)}
@@ -315,7 +313,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797505379';
+const WORLD_V='1797506667';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
