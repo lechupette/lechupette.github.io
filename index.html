@@ -288,7 +288,7 @@ function pull(){$('#ov').classList.add('pulled');$('#cat').style.pointerEvents='
   else{burst(AC.currentTime,.5,.04,'highpass',1500);setTimeout(enter,700)}
  },3300)}
 $('#shot').onclick=()=>{audio();burst(AC.currentTime,.6,.05,'highpass',2000);spin(180,900);$('#shot').style.display='none';$('#cat').style.display='block'};
-$('#cat').onclick=pull;
+$('#cat').onpointerdown=pull;
 let blocked=0;try{blocked=+localStorage.getItem('dead')||0}catch(e){}
 if(blocked>Date.now())dead();
 
