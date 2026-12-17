@@ -67,7 +67,7 @@ body.sn main,body.sn #eye,body.sn .fish,body.sn .leaf,body.sn #help,body.sn #fx{
 #fig.run .l1,#fig.run .a2{animation:sw .45s ease-in-out infinite alternate}
 #fig.run .l2,#fig.run .a1{animation:sw .45s ease-in-out infinite alternate-reverse}
 #fig.run #fb{animation:bob .225s ease-in-out infinite alternate}
-@keyframes sw{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
+@keyframes sw{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
 @keyframes bob{from{translate:0 -2px}to{translate:0 3px}}
 #sd{position:fixed;inset:0;z-index:150;background:#000;display:grid;place-content:center;color:#8a0018;font-size:7vw;letter-spacing:8px;text-align:center}
 #ban{position:fixed;inset:0;z-index:200;background:#000;color:#ccc;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;user-select:none;cursor:pointer}
@@ -149,20 +149,35 @@ html.lock #ov{touch-action:none}
 #shot{border:16px solid #b4001c;border-image:var(--wood) 12 stretch;background:#000 padding-box;font-weight:900;font-size:clamp(30px,10vw,76px);line-height:1.15;margin-bottom:9vh;filter:brightness(.74)}
 #shot span{display:block;background:var(--veta) 0 0/300px 110px #d80a20;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.5px #ff5a3a;filter:drop-shadow(2px 2px 0 #6a000c) drop-shadow(2px 2px 0 #2a0004)}
 @media (max-height:520px){#shot{border-width:10px;margin-bottom:3vh;font-size:24px}}
-/* brazos que señalan al gato; --g ancho del gato, --b su altura desde abajo */
-#ov{--g:min(420px,58vw,34vh);--b:min(22vh,42vw)}
-.br{display:none;position:fixed;pointer-events:none;height:auto;animation:senala 1.7s ease-in-out infinite alternate}
+/* brazos articulados (brazo, mano, dedo) y agujero del gato; --g ancho del gato, --b altura */
+#ov{--g:min(420px,58vw,34vh);--b:min(23vh,44vw)}
+.br{display:none;position:fixed;pointer-events:none;animation:hombro 1.8s ease-in-out infinite alternate}
+.br img,.br .mano{position:absolute;inset:0;width:100%;height:100%}
+.br .mano{animation:muneca 1.8s ease-in-out -.35s infinite alternate}
+.br .dedo{animation:dedo .9s ease-in-out -.2s infinite alternate}
+@keyframes hombro{from{rotate:-1deg}to{rotate:1deg}}
+@keyframes muneca{from{rotate:-4.5deg}to{rotate:4.5deg}}
+@keyframes dedo{from{rotate:-4deg}to{rotate:4deg}}
 #ov.cat-on:not(.pulled) .br{display:block}
-#br-izq,#br-der{width:calc(50vw - var(--g)*.1 + 4px);bottom:calc(var(--b) + var(--g)*.705 + 12px)}
+#br-izq,#br-der{width:calc((50vw - var(--g)*.1)*1.16);bottom:calc(var(--b) + var(--g)*.705 + 18px)}
 #br-izq{right:calc(50% + var(--g)*.1)}
-#br-der{left:calc(50% + var(--g)*.1);animation-duration:2.1s;animation-delay:-1.3s}
-#br-abajo{--w:min(var(--g)*.85,(var(--b) - 22px)*1.3);width:var(--w);left:calc(50% - var(--w)*.775);bottom:-10px;animation-duration:1.9s;animation-delay:-.6s}
-@keyframes senala{from{translate:0 -7px}to{translate:0 7px}}
+#br-der{left:calc(50% + var(--g)*.1);animation-delay:-1.2s}
+#br-der .mano{animation-delay:-1.55s}
+#br-abajo{--w:min(var(--g)*.8,(var(--b) - var(--g)*.17 - 8px)*1.25);width:var(--w);left:calc(50% - var(--w)*.775);bottom:-16px;animation-delay:-.7s}
 #catw{position:relative}
-#ov.cat-on #cat{display:block;width:var(--g);margin:0 auto var(--b);position:relative}
-/* repisa de madera: tapa el corte de la foto del gato */
-#ov.cat-on #catw::after{content:'';position:absolute;left:50%;translate:-50% 0;width:calc(var(--g)*1.12);bottom:calc(var(--b) - 12px);border:9px solid #b4001c;border-image:var(--wood) 12 stretch;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.br{animation:none}}
+#ov.cat-on #cat{display:block;width:var(--g);margin:0 auto var(--b);position:relative;z-index:1;clip-path:polygon(0 0,100% 0,100% 89.6%,90% 94.6%,80% 97.3%,70% 98.8%,60% 99.7%,50% 100.0%,40% 99.7%,30% 98.8%,20% 97.3%,10% 94.6%,0% 89.6%)}
+.hoyo{display:none;position:absolute;left:50%;translate:-50% 0;width:calc(var(--g)*1.4);bottom:calc(var(--b) - var(--g)*.145);pointer-events:none}
+.hf{z-index:2}
+#ov.cat-on .hoyo{display:block}
+/* horizontal: entran en diagonal desde arriba, proporcionales al gato (giran sobre la punta) */
+@media (orientation:landscape){
+ #ov{--b:29vh}
+ #br-izq,#br-der{width:calc((100vh - var(--b) - var(--g)*.705 - 18px)*2.25)}
+ #br-izq{right:calc(50% + var(--g)*.36)} #br-der{left:calc(50% + var(--g)*.36)}
+ #br-izq{transform:translate(100%,56%) rotate(20deg) translate(-100%,-56%)}
+ #br-der{transform:translate(-100%,57%) rotate(-20deg) translate(100%,-57%)}
+}
+@media (prefers-reduced-motion:reduce){.br,.br .mano,.br .dedo{animation:none}}
 #cgd{margin-top:4vh;font:20px Georgia,'Times New Roman',serif;color:#b9b0a8;letter-spacing:1px}
 /* fondo un poco más grande */
 img.L[data-d]:not([data-keep]){scale:1.09}
@@ -218,7 +233,7 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot"><span>APRETAR EL GATILLO</span></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><img class="br" id="br-izq" src="imagenes/parallax/brazo-izq.webp" alt=""><img class="br" id="br-der" src="imagenes/parallax/brazo-der.webp" alt=""><img class="br" id="br-abajo" src="imagenes/parallax/brazo-abajo.webp" alt=""></div></div>
+ <div id="ctl"><button id="shot"><span>APRETAR EL GATILLO</span></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="br" id="br-izq" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div><div class="br" id="br-der" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div><div class="br" id="br-abajo" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div><svg id="hb" class="hoyo" viewBox="0 0 140 44"><path d="M2 14L14 6L30 8L44 2L70 5L98 1L112 7L128 5L138 17L130 24L134 33L112 36L104 43L76 39L52 43L36 37L12 39L14 28L4 24Z" fill="#8e0016" stroke="#3a0008" stroke-width="1.5"/><path d="M6 16H24M112 14H134M10 31H30M108 30H128M46 7H96M40 37H100" stroke="#4a000a" stroke-width="1.2"/><ellipse cx="70" cy="18" rx="54" ry="11.5" fill="#000" stroke="#d3142c" stroke-width="2.5"/></svg><svg class="hoyo hf" viewBox="0 0 140 44"><path d="M16 18A54 11.5 0 0 0 124 18" fill="none" stroke="#d3142c" stroke-width="3"/><path d="M17 20A54 11.5 0 0 0 123 20" fill="none" stroke="#3a0008" stroke-width="1.5"/></svg></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
@@ -279,7 +294,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797476281';
+const WORLD_V='1797476627';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
@@ -313,7 +328,7 @@ function enter(){
   txt.style.visibility='hidden';
   await new Promise(r=>setTimeout(r,500));
   const de=document.documentElement;scrollTo(0,0);de.classList.remove('veil');
-  go=false;ov.style.transition='opacity .7s';ov.style.opacity='0';setTimeout(()=>{ov.style.display='none';de.classList.remove('lock')},760);setInterval(leaves,LEAF_EVERY)};
+  go=false;ov.style.display='none';de.classList.remove('lock');setInterval(leaves,LEAF_EVERY)};
  document.body.append(s)}
 </script><div id="adm">
 <div id="login"><h1>Moderación</h1><form id="lf">
