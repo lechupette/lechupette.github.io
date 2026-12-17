@@ -182,8 +182,6 @@ body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 /* la trampilla va sobre la base de la página; el brazo de abajo sale de atrás del tambor */
 #ov{--b:calc(var(--g)*.24)!important}
 svg:has(#rg){position:relative;z-index:3}
-/* los brazos quedan siempre por detrás del gato y del pozo */
-#ov .ap{z-index:0}#ov .hoyo{z-index:1}#ov.cat-on #cat{z-index:2}#ov .hoyo.hf{z-index:3}
 </style><script>if(location.hash!=='#admin'){document.documentElement.classList.add('lock','veil');history.scrollRestoration='manual'}</script><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
 window.__Q=(function(){
  const n=navigator,cn=n.connection||{},sm=Math.min(screen.width,screen.height),mem=n.deviceMemory||8,cpu=n.hardwareConcurrency||8;
@@ -316,7 +314,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797505047';
+const WORLD_V='1797504417';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
