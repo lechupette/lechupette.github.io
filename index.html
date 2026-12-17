@@ -10,7 +10,7 @@ body{background:#fff;font-family:Calibri,Arial,sans-serif;overflow-x:hidden}
 .bl{transition:transform 1.6s ease-out,opacity 1.6s ease-out}
 .blown .bl{transform:translateX(150vw) rotate(16deg)!important;opacity:0!important;transition:transform 2.2s cubic-bezier(.6,0,1,1),opacity 2.2s ease-in}
 .leaf{transition:opacity .8s;cursor:pointer}.blown .leaf{opacity:0}
-#vig,.c-vig{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.2),rgba(0,0,0,.8))}
+#vig,.c-vig{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.2),rgba(0,0,0,.8))}
 main{position:relative;z-index:6;display:flex;flex-direction:column;gap:70px;padding:6vh 4vw 24vh}
 #g,.c-g{display:grid;grid-template-columns:1fr 1fr;gap:34px;width:100%;max-width:1100px;margin:0 auto}
 .card{border:5px solid #8a0018;background:#fff;height:36vh;min-height:200px;overflow:hidden;cursor:pointer}
@@ -180,6 +180,7 @@ body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 #ov{--b:0px!important}
 @media (orientation:portrait){#ov{--g:min(420px,46vw,34vh)!important}}
 svg:has(#rg){position:relative;z-index:3}
+#ov:not(.armas) .br{display:none!important}
 #ov #ap-abajo{z-index:4}
 </style><script>if(location.hash!=='#admin'){document.documentElement.classList.add('lock','veil');history.scrollRestoration='manual'}</script><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
 window.__Q=(function(){
@@ -232,7 +233,7 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-gatillo.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo-largo.webp" alt="" style="inset:auto;top:0;left:-160.85%;width:260.85%;height:600.00%"><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div></div></div>
+ <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-rojo.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo-2.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo-largo.webp" alt="" style="inset:auto;top:0;left:-160.85%;width:260.85%;height:600.00%"><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
@@ -288,7 +289,36 @@ function pull(){$('#ov').classList.add('pulled');$('#cat').style.pointerEvents='
  },3300)}
 $('#shot').onclick=()=>{audio();burst(AC.currentTime,.6,.05,'highpass',2000);spin(180,900);$('#shot').style.display='none';$('#cat').style.display='block'};
 $('#cat').onpointerdown=pull;
+// ---- Marco cromado: un shader que se dibuja una sola vez ----
+{const c=document.createElement('canvas');c.width=1080;c.height=420;const gl=c.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true});
+if(gl){const FS=`precision highp float;
+const vec2 R=vec2(1080.,420.);const float B=63.;
+// entorno reflejado: cielo, horizonte duro, suelo y un brillo
+vec3 env(float y){vec3 c=mix(vec3(.62,.74,.9),vec3(1.),smoothstep(.05,.75,y));
+ c=mix(vec3(.04,.05,.08),c,smoothstep(-.03,.03,y));
+ if(y<-.03)c=mix(vec3(.04,.05,.08),vec3(.55,.5,.46),smoothstep(-.1,-.6,y));
+ c=mix(c,vec3(1.),smoothstep(-.6,-.9,y));return c;}
+void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
+ float l=p.x,r=R.x-p.x,t=p.y,b=R.y-p.y,d=min(min(l,r),min(t,b));
+ if(d>B){gl_FragColor=vec4(0.);return;}
+ vec2 n=d==t?vec2(0.,1.):d==b?vec2(0.,-1.):d==l?vec2(1.,.45):vec2(-1.,-.45);
+ float u=d/B;
+ // perfil: dos molduras redondas
+ float s=u<.55?cos(u/.55*3.14159):cos((u-.55)/.45*3.14159);
+ float y=n.x!=0.?s*(n.x>0.?.85:.72)+.05+.05*sin(p.y*.008):s*n.y*.95+.05+.07*sin(p.x*.011);
+ vec3 col=env(y);
+ col+=pow(max(0.,1.-abs(s-.45)*4.),3.)*.5;
+ col*=smoothstep(0.,2.5,d)*.75+.25;
+ gl_FragColor=vec4(col,1.);}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+ if(gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+  $('#shot .marco').src=c.toDataURL()}
+ gl.getExtension('WEBGL_lose_context')?.loseContext()}}
+
 // ---- Los brazos apuntan al gato ----
+Promise.all([...document.querySelectorAll('.br img')].map(i=>i.decode().catch(()=>new Promise(r=>i.complete?r():i.onload=i.onerror=r)))).then(()=>$('#ov').classList.add('armas'));
 {const cat=$('#cat'),rad=Math.PI/180;
  // tip: punta del dedo (fracción), dedo/eje: ángulos naturales, largo: brazo en anchos, ar: alto/ancho
  const B={izq:{tip:[.997,.942],dedo:33,eje:20,largo:1.06,ar:518/810,lados:[46,50,54],d:.82,min:1.15},
@@ -313,7 +343,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797506667';
+const WORLD_V='1797528789';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;

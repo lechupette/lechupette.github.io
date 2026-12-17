@@ -1,17 +1,17 @@
 // ---- Capas (solo movimiento horizontal): [archivo, profundidad 0-1, css, z] ----
 const LAYERS=[
- ['SKY',.29,'left:-6vw;top:0;width:112vw;height:100vh;object-fit:cover;object-position:center top',1],
- ['linea_monte_tras_medio'+__Q.z+'.webp',.12,'left:-6%;width:112%;bottom:-60%',2],
- ['linea_arboles_tras_medio_2'+__Q.z+'.webp',.10,'left:-6%;width:112%;bottom:-50%',3],
- ['linea_arboles_tras_medio'+__Q.z+'.webp',.08,'left:-6%;width:112%;bottom:-50%',3],
- ['linea_arboles_lago_medio'+__Q.z+'.webp',.06,'left:-6%;width:112%;bottom:-90%',3],
- ['linea_arboles_medio'+__Q.z+'.webp',.05,'left:-6%;width:112%;bottom:-20%',3],
- ['linea_arboles_frontal'+__Q.z+'.webp',.03,'left:-6%;width:112%;bottom:-30%',3],
- ['arbolgrande_accesorio'+__Q.z+'.webp',.02,'left:-6%;bottom:-10%;height:105vh',5],
- ['camalotes_accesorio.png',.04,'right:-2vw;bottom:-12%;width:20%',4],
- ['arbusto_accesorio'+__Q.z+'.webp',.06,'right:24%;bottom:-26%;width:55%',4],
- ['celuloide_accesorio_pared'+__Q.z+'.webp',.03,'left:-4vw;top:-5%;height:112vh',4],
- ['mugre_accesorio'+__Q.z+'.webp',0,'inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;opacity:.5',7]
+ ['SKY',.29,'left:-6vw;top:0;width:112vw;height:100lvh;object-fit:cover;object-position:center top',1],
+ ['linea_monte_tras_medio'+__Q.z+'.webp',.12,'left:-6%;width:112%;bottom:calc(100% - 160lvh)',2],
+ ['linea_arboles_tras_medio_2'+__Q.z+'.webp',.10,'left:-6%;width:112%;bottom:calc(100% - 150lvh)',3],
+ ['linea_arboles_tras_medio'+__Q.z+'.webp',.08,'left:-6%;width:112%;bottom:calc(100% - 150lvh)',3],
+ ['linea_arboles_lago_medio'+__Q.z+'.webp',.06,'left:-6%;width:112%;bottom:calc(100% - 190lvh)',3],
+ ['linea_arboles_medio'+__Q.z+'.webp',.05,'left:-6%;width:112%;bottom:calc(100% - 120lvh)',3],
+ ['linea_arboles_frontal'+__Q.z+'.webp',.03,'left:-6%;width:112%;bottom:calc(100% - 130lvh)',3],
+ ['arbolgrande_accesorio'+__Q.z+'.webp',.02,'left:-6%;bottom:calc(100% - 110lvh);height:105lvh',5],
+ ['camalotes_accesorio.png',.04,'right:-2vw;bottom:calc(100% - 112lvh);width:20%',4],
+ ['arbusto_accesorio'+__Q.z+'.webp',.06,'right:24%;bottom:calc(100% - 126lvh);width:55%',4],
+ ['celuloide_accesorio_pared'+__Q.z+'.webp',.03,'left:-4vw;top:-5lvh;height:112lvh',4],
+ ['mugre_accesorio'+__Q.z+'.webp',0,'left:0;top:0;width:100%;height:100lvh;object-fit:cover;mix-blend-mode:multiply;opacity:.5',7]
 ];
 if(__Q.t<2)LAYERS.splice(0,LAYERS.length,...LAYERS.filter(l=>!String(l[0]).startsWith('mugre')));
 const sky=Math.random()<.5?'cielo_base.jpg':'cielo_base_1'+__Q.z+'.webp';
@@ -57,10 +57,9 @@ void main(){vec4 c;mainImage(c,gl_FragCoord.xy);gl_FragColor=c;}`;
  // mismo recuadro que el cielo (left:-6vw; width:112vw; height:100vh) => la misma profundidad .29.
  // z-index 5 y agregado al final del body: queda delante de todas las capas del paisaje (y del viñeteado), detrás de las cards
  c.className='L bl';c.dataset.d=.29;c.dataset.keep=1;
- c.style.cssText='left:-6vw;top:0;width:112vw;height:100vh;z-index:5';
- function size(){const q=__Q.sun;c.width=Math.max(2,Math.round(innerWidth*1.12*q));c.height=Math.max(2,Math.round(innerHeight*q));gl.viewport(0,0,c.width,c.height)}
- size();addEventListener('resize',size);
- document.body.append(c);
+ c.style.cssText='left:-6vw;top:0;width:112vw;height:100lvh;z-index:5';
+ function size(){const q=__Q.sun;c.width=Math.max(2,Math.round(innerWidth*1.12*q));c.height=Math.max(2,Math.round((c.clientHeight||innerHeight)*q));gl.viewport(0,0,c.width,c.height)}
+ document.body.append(c);size();addEventListener('resize',size);
  const t0=performance.now();
  (function draw(){
   // el lienzo empieza 6vw a la izquierda de la pantalla, por eso se suma ese desfase
