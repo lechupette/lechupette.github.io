@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>parallax</title>
-<style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap"><style>
 *{box-sizing:border-box;margin:0}
 dialog{margin:auto}
 body{background:#fff;font-family:Calibri,Arial,sans-serif;overflow-x:hidden}
@@ -172,6 +172,16 @@ html.lock #ov{touch-action:none}
 /* fondo un poco más grande */
 img.L[data-d]:not([data-keep]){scale:1.09}
 @media (prefers-reduced-motion:reduce){.ar,.ar circle{animation:none}}
+/* tipografía formal (las explicaciones de los diálogos quedan como estaban) */
+body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
+#qd,#vd,#qd *:not(button),#vd *:not(button){font-family:Calibri,Arial,sans-serif!important}
+/* botón: placa y marco por separado; al apretar se hunde solo la placa */
+#ov #shot{position:relative;display:block;width:min(94vw,560px,72vh);aspect-ratio:1080/420;padding:0;border:0;border-image:none;background:none;filter:none;-webkit-tap-highlight-color:transparent}
+#shot img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#shot:active{transform:none}#shot:active .placa{transform:translateY(1.5%) scale(.97);filter:brightness(.8)}
+/* la trampilla va sobre la base de la página; el brazo de abajo sale de atrás del tambor */
+#ov{--b:calc(var(--g)*.24)!important}
+svg:has(#rg){position:relative;z-index:3}
 </style><script>if(location.hash!=='#admin'){document.documentElement.classList.add('lock','veil');history.scrollRestoration='manual'}</script><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
 window.__Q=(function(){
  const n=navigator,cn=n.connection||{},sm=Math.min(screen.width,screen.height),mem=n.deviceMemory||8,cpu=n.hardwareConcurrency||8;
@@ -223,15 +233,15 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot"><span>APRETAR EL GATILLO</span></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div><img class="hoyo" src="imagenes/parallax/hoyo.webp" alt=""><img class="hoyo hf" src="imagenes/parallax/hoyo-frente.webp" alt=""></div></div>
+ <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-gatillo.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div><img class="hoyo" src="imagenes/parallax/hoyo.webp" alt=""><img class="hoyo hf" src="imagenes/parallax/hoyo-frente.webp" alt=""></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
  <svg id="mouse" viewBox="0 0 80 120" width="110" height="165"><rect x="8" y="6" width="64" height="108" rx="32" fill="#111" stroke="#8a0018" stroke-width="5"/><path id="mbl" d="M8 40a32 34 0 0 1 32-34v46H8z" fill="#8a0018"/><path d="M40 6v46M8 52h64" stroke="#8a0018" stroke-width="4" fill="none"/></svg>
  <p>APRETAR MUCHO MUY RÁPIDO</p><div id="bc">0 cps / 14 cps</div></div>
 
-<button id="upb" style="position:fixed;left:14px;bottom:14px;z-index:15;background:#fff;color:#8a0018;border:4px solid #8a0018;padding:8px 16px;font:inherit;cursor:pointer">subir imagen</button>
-<button id="vpb" style="position:fixed;left:14px;bottom:62px;z-index:15;background:#fff;color:#8a0018;border:4px solid #8a0018;padding:8px 16px;font:inherit;cursor:pointer">por aprobar</button>
+<button id="upb" style="position:fixed;left:14px;bottom:14px;z-index:15;background:#fff;color:#8a0018;border:4px solid #8a0018;padding:8px 16px;font:inherit;cursor:pointer">Subir imagen</button>
+<button id="vpb" style="position:fixed;left:14px;bottom:62px;z-index:15;background:#fff;color:#8a0018;border:4px solid #8a0018;padding:8px 16px;font:inherit;cursor:pointer">Por aprobar</button>
 <dialog id="vd" style="width:min(900px,94vw);max-height:90vh;border:5px solid #8a0018;padding:18px;font:inherit">
 <h3 style="margin-top:0">Por aprobar</h3><p style="margin:0 0 10px">Con 2 ▲ se queda, con 2 ▼ se va. Tocá una imagen para agrandarla.</p>
 <div id="vg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px"></div>
@@ -268,7 +278,7 @@ function tiro(){const t=AC.currentTime+.02,sr=AC.sampleRate,out=AC.createDynamic
 let rot=0;const cyl=$('#rg');
 function spin(extra,ms){rot+=extra;cyl.style.transition=`transform ${ms}ms cubic-bezier(.12,.6,.2,1)`;cyl.style.transform=`rotate(${rot}deg)`}
 function unban(){try{localStorage.removeItem('dead')}catch(e){}location.reload()}
-function dead(){$('#ov').innerHTML='<div><h1>BANG.</h1><p>No entrás. Volvé mañana.</p><button id="unban" style="margin-top:22px">desbanear (beta)</button></div>';$('#unban').onclick=unban}
+function dead(){$('#ov').innerHTML='<div><h1>BANG.</h1><p>No entrás. Volvé mañana.</p><button id="unban" style="margin-top:22px">Desbanear (beta)</button></div>';$('#unban').onclick=unban}
 function pull(){$('#ov').classList.add('pulled');$('#cat').style.pointerEvents='none';
  const hit=Math.random()<1/6,idx=hit?0:1+Math.floor(Math.random()*5),t0=AC.currentTime+.1;
  spin(1440+(((-idx*60-rot)%360)+360)%360,3000);
@@ -284,7 +294,7 @@ $('#cat').onpointerdown=pull;
  // tip: punta del dedo (fracción), dedo/eje: ángulos naturales, largo: brazo en anchos, ar: alto/ancho
  const B={izq:{tip:[.997,.942],dedo:33,eje:20,largo:1.06,ar:518/810,lados:[30,35,40,45,50],d:.66,min:1.15},
   der:{tip:[.004,.940],dedo:155,eje:162,largo:1.06,ar:533/750,lados:[150,145,140,135,130],d:.66,min:1.15},
-  abajo:{tip:[.760,.005],dedo:-83,eje:-61,largo:.87,ar:417/544,lados:[-90],d:.5,min:.6}};
+  abajo:{tip:[.760,.005],dedo:-83,eje:-61,largo:.87,ar:417/544,lados:[90],d:.62,min:.9}};
  const apunta=()=>{let ang;const g=cat.offsetWidth;if(!g)return;const r=cat.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.bottom-cat.offsetHeight/2;
   for(const k in B){const a=B[k],ap=$('#ap-'+k),br=ap.firstElementChild;let best;
    for(const th of k==='der'?[180-ang]:a.lados){const tx=cx-Math.cos(th*rad)*g*a.d,ty=cy-Math.sin(th*rad)*g*a.d,gi=th-a.dedo,ej=(a.eje+gi)*rad,c=Math.cos(ej),s=Math.sin(ej);
@@ -292,6 +302,8 @@ $('#cat').onpointerdown=pull;
     const dist=Math.min(c>.05?tx/c:c<-.05?(tx-innerWidth)/c:1e9,s>.05?ty/s:s<-.05?(ty-innerHeight)/s:1e9);
     const n=dist*1.35/a.largo,w=Math.max(g*a.min,n),nota=Math.abs(n-g*1.35);if(!best||nota<best.nota)best={w,tx,ty,gi,nota,th}}
    if(k==='izq')ang=best.th;
+   // el peludo asoma desde atrás del tambor: el corte queda escondido y no se agranda
+   if(k==='abajo'){const c=$('#rg').closest('svg').getBoundingClientRect(),top=cy-cat.offsetHeight/2,tip=c.bottom+(top-c.bottom)*.82;best.ty=tip;best.gi=158;best.tx=cx;best.w=(tip-(c.top+c.height/2))/a.largo*.82}
    const h=best.w*br.dataset.ar;
    Object.assign(ap.style,{width:best.w+'px',left:best.tx-a.tip[0]*best.w+'px',top:best.ty-a.tip[1]*h+'px',transformOrigin:a.tip[0]*100+'% '+a.tip[1]*100+'%',transform:`rotate(${best.gi}deg)`})}};
  new ResizeObserver(apunta).observe(cat);addEventListener('resize',apunta)}
@@ -302,7 +314,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797477422';
+const WORLD_V='1797504417';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
@@ -318,7 +330,7 @@ function enter(){
   const u=bala.cloneNode(true);u.setAttribute('transform',`rotate(${e*60} 100 100) translate(100 45)`);await new Promise(r=>setTimeout(r,550));cyl.append(u);burst(AC.currentTime,.35,.04,'bandpass',1800);
   await new Promise(r=>setTimeout(r,500));go=false;spin(Math.ceil((rot+360+e*60)/360)*360-e*60-rot,1100);
   await new Promise(r=>setTimeout(r,1500));tiro();ov.innerHTML='';
-  await new Promise(r=>setTimeout(r,900));ov.innerHTML='<div><h1>BANG.</h1><p>No cargó. Revisá tu conexión.</p><button id="rl" style="margin-top:22px">reintentar</button></div>';$('#rl').onclick=()=>location.reload()};
+  await new Promise(r=>setTimeout(r,900));ov.innerHTML='<div><h1>BANG.</h1><p>No cargó. Revisá tu conexión.</p><button id="rl" style="margin-top:22px">Reintentar</button></div>';$('#rl').onclick=()=>location.reload()};
  s.onerror=fallo;
  s.onload=async()=>{
   try{
