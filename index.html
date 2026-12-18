@@ -173,9 +173,12 @@ img.L[data-d]:not([data-keep]){scale:1.09}
 body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 #qd,#vd,#qd *:not(button),#vd *:not(button){font-family:Calibri,Arial,sans-serif!important}
 /* botón: placa y marco por separado; al apretar se hunde solo la placa */
-#ov #shot{position:relative;display:block;width:min(98vw,700px,170vh);aspect-ratio:1080/420;padding:0;border:0;border-image:none;background:none;filter:none;-webkit-tap-highlight-color:transparent}
+#ov #shot{position:relative;display:block;--w:min(98vw,700px,170vh);width:var(--w);aspect-ratio:1080/420;padding:0;border:0;border-image:none;background:none;filter:none;-webkit-tap-highlight-color:transparent}
 #shot img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#shot:active{transform:none}#shot:active .placa{transform:translateY(1%) scale(.985);filter:brightness(.85)}
+#shot:active{transform:none}/* relieve: la placa sobresale de un pozo oscuro con sombra dura; al apretar se hunde y la sombra casi desaparece */
+#shot::before{content:'';position:absolute;inset:7.5% 3.1%;border-radius:2.4%/6%;background:#1c0000;box-shadow:inset 0 calc(var(--w)*.012) calc(var(--w)*.014) #000}
+#shot .placa{transform:scale(.982);transition:transform .07s ease-out,filter .07s ease-out;filter:drop-shadow(0 calc(var(--w)*.014) 0 #4a0000) drop-shadow(0 calc(var(--w)*.02) calc(var(--w)*.012) rgba(0,0,0,.65))}
+#shot:active .placa{transform:translateY(3.2%) scale(.95);filter:brightness(.9) saturate(1.1) drop-shadow(0 calc(var(--w)*.002) 0 #4a0000)}
 #ov #shot{visibility:hidden}#ov #shot.listo{visibility:visible}
 /* la trampilla va sobre la base de la página; el brazo de abajo sale de atrás del tambor */
 #ov{--b:0px!important}
@@ -396,7 +399,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797566775';
+const WORLD_V='1797566998';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
