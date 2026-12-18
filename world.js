@@ -252,7 +252,7 @@ async function show(){if(loading)return;loading=true;
  try{const r=await fetch(`${SB}/rest/v1/rpc/random_images`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({n:[10,18,32][__Q.t]})});
   const l=await r.json();
   if(!Array.isArray(l)||!l.length){console.warn('no hay imágenes aprobadas todavía');loading=false;return}
-  $('#g').innerHTML=l.map(p=>`<div class="card bl"><img loading="lazy" decoding="async" src="${/\.gif$/i.test(p)?GU(p):TU(p)}" data-o="${GU(p)}" alt="" onerror="if(this.dataset.o&&this.src!==this.dataset.o)this.src=this.dataset.o;else console.warn('no carga:',this.src)"></div>`).join('')}
+  $('#g').innerHTML=l.map(p=>`<div class="card bl"><img loading="lazy" decoding="async" src="${/\.gif$/i.test(p)?GU(p):TU(p)}" data-o="${GU(p)}" alt="" onload="this.parentNode.classList.add('ok')" onerror="if(this.dataset.o&&this.src!==this.dataset.o)this.src=this.dataset.o;else console.warn('no carga:',this.src)"></div>`).join('')}
  catch(e){console.warn('error cargando galería',e)}
  loading=false}
 // ---- Petición con imágenes: el admin lee primero el texto; las imágenes solo se ven si acepta ----

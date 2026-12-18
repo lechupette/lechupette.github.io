@@ -169,6 +169,10 @@ html.lock #ov{touch-action:none}
 /* fondo un poco más grande */
 img.L[data-d]:not([data-keep]){scale:1.09}
 @media (prefers-reduced-motion:reduce){.ar,.ar circle{animation:none}}
+/* recuadro de imagen que todavía no llegó: madera roja con "wait..." tallado */
+#g .card:not(.ok),.c-g .card:not(.ok){background:var(--veta,#a80020) 0 0/320px 120px #a80020;position:relative}
+#g .card:not(.ok)::before,.c-g .card:not(.ok)::before{content:'wait...';position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(40px,14vw,84px)/1 'Noto Serif',Georgia,serif;letter-spacing:.08em;color:#2a0005;text-shadow:0 2px 0 rgba(255,175,155,.85),0 -2px 1px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.35);pointer-events:none}
+#g .card img,.c-g .card img{position:relative}
 /* tipografía formal (las explicaciones de los diálogos quedan como estaban) */
 body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 #qd,#vd,#qd *:not(button),#vd *:not(button){font-family:Calibri,Arial,sans-serif!important}
@@ -176,9 +180,9 @@ body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 #ov #shot{position:relative;display:block;--w:min(98vw,700px,170vh);width:var(--w);aspect-ratio:1080/420;padding:0;border:0;border-image:none;background:none;filter:none;-webkit-tap-highlight-color:transparent}
 #shot img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #shot:active{transform:none}/* relieve: la placa se hunde hacia el centro, sin mover el marco ni dejar huecos */
-#shot::after{content:'';position:absolute;inset:9.5% 3.7%;border-radius:13px;box-shadow:inset 0 0 calc(var(--w)*.035) calc(var(--w)*.004) rgba(0,0,0,.85);opacity:0;pointer-events:none}
+#shot::after{content:'';position:absolute;inset:9.5% 3.7%;border-radius:13px;box-shadow:inset 0 calc(var(--w)*.008) calc(var(--w)*.03) rgba(60,0,0,.5);opacity:0;pointer-events:none}
 #shot .placa{transition:transform .07s ease-out,filter .07s ease-out}
-#shot:active .placa{transform:scale(.962);filter:brightness(.88) saturate(1.08)}
+#shot:active .placa{transform:scale(.962);filter:brightness(.95)}
 #shot:active::after{opacity:1}
 #ov #shot{visibility:hidden}#ov #shot.listo{visibility:visible}
 /* la trampilla va sobre la base de la página; el brazo de abajo sale de atrás del tambor */
@@ -202,7 +206,7 @@ window.__Q=(function(){
  return Q})();
 </script></head><body>
 <div id="vig" class="bl"></div>
-<div id="eye" class="L bl" style="left:0;top:50%;margin-top:-110px;width:220px;height:220px;z-index:8;pointer-events:auto;touch-action:none;border-radius:50%;overflow:hidden"><div id="lens"><div id="lensin"><div id="scn"></div></div></div><canvas id="eyec"></canvas></div>
+<div id="eye" class="L bl" style="left:0;top:50%;margin-top:-110px;width:220px;height:220px;z-index:55;pointer-events:auto;touch-action:none;border-radius:50%;overflow:hidden"><div id="lens"><div id="lensin"><div id="scn"></div></div></div><canvas id="eyec"></canvas></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lensf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="lensmap" x="0" y="0" width="180" height="180" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="48" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 <main>
@@ -240,7 +244,7 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-rojo-3.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo-3.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div></div></div>
+ <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-rojo-4.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo-3.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
@@ -406,7 +410,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797614274';
+const WORLD_V='1797615652';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true;const t0=performance.now(),e=1+Math.floor(Math.random()*5);
@@ -587,15 +591,18 @@ async function actAll(x,ok){await patch(`/rest/v1/images?request_id=eq.${x.id}&s
 
 // ---- Miniaturas webp: una copia liviana por imagen aprobada (t/<ruta>.webp); la galería la usa y el original queda para ampliar ----
 const THUMB=p=>'t/'+p.replace(/\.[^.]+$/,'.webp'),HECHAS=new Set();
-async function hacerMini(p){const r=await fetch(PUB(p));if(!r.ok)throw 0;const bm=await createImageBitmap(await r.blob()),s=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+async function hacerMini(p){const r=await fetch(PUB(p));if(!r.ok)throw 0;const orig=await r.blob(),bm=await createImageBitmap(orig),s=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
  c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
- const b=await new Promise(res=>c.toBlob(res,'image/webp',.82));if(!b||b.type!=='image/webp')throw 0;
+ let b=await new Promise(res=>c.toBlob(res,'image/webp',.82));if(!b||b.type!=='image/webp')throw 0;
+ if(orig.type==='image/webp'&&(s===1||orig.size<=b.size))b=orig;   // ya es webp y liviano: se usa tal cual
  const u=await api('/storage/v1/object/gallery/'+THUMB(p),{method:'POST',headers:{'Content-Type':'image/webp','x-upsert':'true'},body:b});if(!u.ok)throw 0}
 async function miniaturas(callado){if(miniaturas.on)return;miniaturas.on=1;let n=0,f=0;
- try{const l=await J('/rest/v1/images?status=eq.approved&select=path&limit=1000');if(!Array.isArray(l))return;
-  for(const {path} of l){if(/\.gif$/i.test(path)||HECHAS.has(path))continue;
-   if((await fetch(PUB(THUMB(path)),{method:'HEAD'})).ok){HECHAS.add(path);continue}
-   try{await hacerMini(path);HECHAS.add(path);n++;if(!callado&&n%5==0)toast('Miniaturas: '+n)}catch(e){f++}}
+ try{const l=await J('/rest/v1/images?status=in.(approved,voting)&select=path&limit=1000');if(!Array.isArray(l))return;
+  const cola=l.map(x=>x.path).filter(p=>!/\.gif$/i.test(p)&&!HECHAS.has(p));
+  const uno=async()=>{for(let path;(path=cola.shift());){
+   try{if((await fetch(PUB(THUMB(path)),{method:'HEAD'})).ok){HECHAS.add(path);continue}
+    await hacerMini(path);HECHAS.add(path);n++;if(!callado&&n%5==0)toast('Miniaturas: '+n)}catch(e){f++}}};
+  await Promise.all([uno(),uno(),uno()]);
   if(n||!callado)toast(n?`Miniaturas creadas: ${n}`+(f?` (fallaron ${f})`:''):f?`No se pudieron crear ${f}`:'No faltaba ninguna')}
  finally{miniaturas.on=0}}
 $('#mini').onclick=()=>miniaturas(false);
