@@ -61,13 +61,16 @@ void main(){vec4 c;mainImage(c,gl_FragCoord.xy);gl_FragColor=c;}`;
  function size(){const q=__Q.sun;c.width=Math.max(2,Math.round(innerWidth*1.12*q));c.height=Math.max(2,Math.round((c.clientHeight||innerHeight)*q));gl.viewport(0,0,c.width,c.height)}
  document.body.append(c);size();addEventListener('resize',size);
  const t0=performance.now();
- (function draw(){
+ let lastD=0;
+ (function draw(now){
+  // el brillo del sol es lento: se redibuja ~15 veces por segundo (y se copia al lente solo entonces)
+  if(now-lastD<66){requestAnimationFrame(draw);return}lastD=now||performance.now();
   // el lienzo empieza 6vw a la izquierda de la pantalla, por eso se suma ese desfase
   gl.uniform2f(uR,c.width,c.height);gl.uniform1f(uT,(performance.now()-t0)/1000);
   gl.uniform2f(uS,.06*innerWidth/innerHeight+SUN.x,SUN.y);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
   if(SUNMIR){if(SUNMIR.width!==c.width||SUNMIR.height!==c.height){SUNMIR.width=c.width;SUNMIR.height=c.height}SUNMIR.getContext('2d').drawImage(c,0,0)}
-  requestAnimationFrame(draw)})();
+  requestAnimationFrame(draw)})(0);
 })();
 
 

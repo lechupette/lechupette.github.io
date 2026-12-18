@@ -175,10 +175,11 @@ body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 /* botón: placa y marco por separado; al apretar se hunde solo la placa */
 #ov #shot{position:relative;display:block;--w:min(98vw,700px,170vh);width:var(--w);aspect-ratio:1080/420;padding:0;border:0;border-image:none;background:none;filter:none;-webkit-tap-highlight-color:transparent}
 #shot img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#shot:active{transform:none}/* relieve: la placa sobresale de un pozo oscuro con sombra dura; al apretar se hunde y la sombra casi desaparece */
-#shot::before{content:'';position:absolute;inset:7.5% 3.1%;border-radius:2.4%/6%;background:#1c0000;box-shadow:inset 0 calc(var(--w)*.012) calc(var(--w)*.014) #000}
-#shot .placa{transform:scale(.982);transition:transform .07s ease-out,filter .07s ease-out;filter:drop-shadow(0 calc(var(--w)*.014) 0 #4a0000) drop-shadow(0 calc(var(--w)*.02) calc(var(--w)*.012) rgba(0,0,0,.65))}
-#shot:active .placa{transform:translateY(3.2%) scale(.95);filter:brightness(.9) saturate(1.1) drop-shadow(0 calc(var(--w)*.002) 0 #4a0000)}
+#shot:active{transform:none}/* relieve: la placa se hunde hacia el centro, sin mover el marco ni dejar huecos */
+#shot::after{content:'';position:absolute;inset:9.5% 3.7%;border-radius:13px;box-shadow:inset 0 0 calc(var(--w)*.035) calc(var(--w)*.004) rgba(0,0,0,.85);opacity:0;pointer-events:none}
+#shot .placa{transition:transform .07s ease-out,filter .07s ease-out}
+#shot:active .placa{transform:scale(.962);filter:brightness(.88) saturate(1.08)}
+#shot:active::after{opacity:1}
 #ov #shot{visibility:hidden}#ov #shot.listo{visibility:visible}
 /* la trampilla va sobre la base de la página; el brazo de abajo sale de atrás del tambor */
 #ov{--b:0px!important}
@@ -239,7 +240,7 @@ window.__Q=(function(){
  <g transform="translate(100 45)"><g filter="url(#gr)"><circle r="17" fill="url(#br)"/><circle r="12.5" fill="none" stroke="#5e4519" stroke-width="1.5"/><circle r="5.5" fill="url(#pm)" stroke="#4a3a14" stroke-width="1"/></g><circle cx="-5" cy="-6" r="3" fill="#fff" opacity=".35"/></g>
 </g>
 <circle cx="100" cy="100" r="76" fill="url(#sh)" pointer-events="none"/></svg>
- <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-rojo-2.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo-3.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div></div></div>
+ <div id="ctl"><button id="shot" aria-label="Apretar el gatillo"><img class="placa" src="imagenes/parallax/boton-rojo-3.webp" alt=""><img class="marco" src="imagenes/parallax/marco-cromo-3.webp" alt=""></button><div id="catw"><img id="cat" src="imagenes/parallax/gatillo.png" alt=""><div class="ap" id="ap-izq"><div class="br" id="br-izq" data-ar="0.6400" style="aspect-ratio:811/519;transform-origin:0.0% 38.5%"><img src="imagenes/parallax/brazo-izq.webp" alt=""><div class="mano" style="transform-origin:71.6% 74.2%"><img src="imagenes/parallax/mano-izq.webp" alt=""><img class="dedo" style="transform-origin:87.5% 83.5%" src="imagenes/parallax/dedo-izq.webp" alt=""></div></div></div><div class="ap" id="ap-der"><div class="br" id="br-der" data-ar="0.7111" style="aspect-ratio:751/534;transform-origin:99.9% 37.5%"><img src="imagenes/parallax/brazo-der.webp" alt=""><div class="mano" style="transform-origin:31.1% 73.0%"><img src="imagenes/parallax/mano-der.webp" alt=""><img class="dedo" style="transform-origin:14.8% 84.3%" src="imagenes/parallax/dedo-der.webp" alt=""></div></div></div><div class="ap" id="ap-abajo"><div class="br" id="br-abajo" data-ar="0.7665" style="aspect-ratio:544/417;transform-origin:33.6% 99.8%"><img src="imagenes/parallax/brazo-abajo.webp" alt=""><div class="mano" style="transform-origin:71.3% 45.2%"><img src="imagenes/parallax/mano-abajo.webp" alt=""><img class="dedo" style="transform-origin:74.5% 16.4%" src="imagenes/parallax/dedo-abajo.webp" alt=""></div></div></div></div></div>
 </div></div>
 
 <div id="ban"><h1>VETADO</h1><div id="bt">05:00</div><p>el negro te alcanzó</p>
@@ -405,13 +406,18 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797567179';
+const WORLD_V='1797596393';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
- let go=true,last=performance.now();const t0=last;
- (function wheel(now){if(!go)return;rot+=(now-last)*.14*Math.min(1,(now-t0)/700);last=now;cyl.style.transition='none';cyl.style.transform=`rotate(${rot}deg)`;requestAnimationFrame(wheel)})(last);
+ let go=true;const t0=performance.now(),e=1+Math.floor(Math.random()*5);
+ // el giro corre en el compositor (no se traba aunque el hilo principal esté ocupado decodificando imágenes)
+ const svgEl=cyl.closest('svg'),D=2570;svgEl.style.willChange='transform';
+ const rueda=svgEl.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:D,iterations:Infinity});rueda.playbackRate=.15;
+ const rampa=setInterval(()=>{rueda.playbackRate=Math.min(1,rueda.playbackRate+.12);if(rueda.playbackRate>=1)clearInterval(rampa)},70);
+ const parar=async ms=>{clearInterval(rampa);const a=(rueda.currentTime%D)/D*360,T=a+360+((((-e*60-rot-a-360)%360)+360)%360);
+  rueda.cancel();const f=svgEl.animate([{rotate:a+'deg'},{rotate:T+'deg'}],{duration:ms,easing:'cubic-bezier(.12,.6,.2,1)',fill:'forwards'});await f.finished;svgEl.style.rotate=T+'deg';f.cancel()};
  // recámaras: se cargan 5 de a una; queda vacía una al azar
- const e=1+Math.floor(Math.random()*5),bala=cyl.querySelector(':scope>g[transform="translate(100 45)"]');
+ const bala=cyl.querySelector(':scope>g[transform="translate(100 45)"]');
  const txt=document.createElement('p');txt.id='cgd';txt.textContent='Cargando...';ov.firstElementChild.append(txt);
  let full;const lleno=new Promise(r=>full=r);
  [0,1,2,3,4,5].filter(i=>i&&i!==e).forEach((i,k)=>setTimeout(()=>{const b=bala.cloneNode(true);b.setAttribute('transform',`rotate(${i*60} 100 100) translate(100 45)`);cyl.append(b);burst(AC.currentTime,.35,.04,'bandpass',1800);if(k==3)setTimeout(full,250)},550*(k+1)));
@@ -419,8 +425,8 @@ function enter(){
  let roto=false;
  const fallo=async()=>{if(roto)return;roto=true;await lleno;
   const u=bala.cloneNode(true);u.setAttribute('transform',`rotate(${e*60} 100 100) translate(100 45)`);await new Promise(r=>setTimeout(r,550));cyl.append(u);burst(AC.currentTime,.35,.04,'bandpass',1800);
-  await new Promise(r=>setTimeout(r,500));go=false;spin(Math.ceil((rot+360+e*60)/360)*360-e*60-rot,1100);
-  await new Promise(r=>setTimeout(r,1500));tiro();ov.innerHTML='';
+  await new Promise(r=>setTimeout(r,500));await parar(1100);
+  await new Promise(r=>setTimeout(r,400));tiro();ov.innerHTML='';
   await new Promise(r=>setTimeout(r,900));ov.innerHTML='<div><h1>BANG.</h1><p>No cargó. Revisá tu conexión.</p><button id="rl" style="margin-top:22px">Reintentar</button></div>';$('#rl').onclick=()=>location.reload()};
  s.onerror=fallo;
  s.onload=async()=>{
@@ -432,9 +438,8 @@ function enter(){
    await new Promise(r=>setTimeout(r,Math.max(0,1400-(performance.now()-t0))));
   }catch(e){return s.onerror()}
   // frena con la recámara vacía arriba, gatilla en seco y recién ahí entra
-  await lleno;go=false;
-  const fin=Math.ceil((rot+360+e*60)/360)*360-e*60;spin(fin-rot,1100);
-  await new Promise(r=>setTimeout(r,1400));
+  await lleno;await parar(1100);
+  await new Promise(r=>setTimeout(r,300));
   const t=AC.currentTime;burst(t,1.8,.035,'highpass',3000);burst(t+.012,2,.07,'bandpass',900);
   txt.style.visibility='hidden';
   await new Promise(r=>setTimeout(r,500));
