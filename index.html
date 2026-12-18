@@ -410,7 +410,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797615652';
+const WORLD_V='1797634580';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true;const t0=performance.now(),e=1+Math.floor(Math.random()*5);
@@ -529,7 +529,7 @@ async function api(u,o={}){const go=()=>fetch(SB+u,{...o,headers:{...H(),...(o.h
 const J=async u=>(await api(u)).json();
 const patch=(u,b)=>api(u,{method:'PATCH',body:JSON.stringify(b)});
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200)}
-function enter(){$('#login').hidden=true;$('#app').hidden=false;load();setTimeout(()=>miniaturas(true),4000);setInterval(refresh,30*60*1000);setInterval(()=>{if(!document.hidden)load()},15000)}
+function enter(){$('#login').hidden=true;$('#app').hidden=false;load();setTimeout(()=>miniaturas(false),600);setInterval(refresh,30*60*1000);setInterval(()=>{if(!document.hidden)load()},15000)}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';
  try{const d=await auth({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value},'password');
   if(!d.access_token){$('#err').textContent='Error: '+(d.msg||d.error_description||d.message||JSON.stringify(d));return}
@@ -596,13 +596,13 @@ async function hacerMini(p){const r=await fetch(PUB(p));if(!r.ok)throw 0;const o
  let b=await new Promise(res=>c.toBlob(res,'image/webp',.82));if(!b||b.type!=='image/webp')throw 0;
  if(orig.type==='image/webp'&&(s===1||orig.size<=b.size))b=orig;   // ya es webp y liviano: se usa tal cual
  const u=await api('/storage/v1/object/gallery/'+THUMB(p),{method:'POST',headers:{'Content-Type':'image/webp','x-upsert':'true'},body:b});if(!u.ok)throw 0}
-async function miniaturas(callado){if(miniaturas.on)return;miniaturas.on=1;let n=0,f=0;
+async function miniaturas(callado){if(miniaturas.on)return;miniaturas.on=1;let n=0,f=0,tot=0;
  try{const l=await J('/rest/v1/images?status=in.(approved,voting)&select=path&limit=1000');if(!Array.isArray(l))return;
   const cola=l.map(x=>x.path).filter(p=>!/\.gif$/i.test(p)&&!HECHAS.has(p));
   const uno=async()=>{for(let path;(path=cola.shift());){
    try{if((await fetch(PUB(THUMB(path)),{method:'HEAD'})).ok){HECHAS.add(path);continue}
-    await hacerMini(path);HECHAS.add(path);n++;if(!callado&&n%5==0)toast('Miniaturas: '+n)}catch(e){f++}}};
-  await Promise.all([uno(),uno(),uno()]);
+    await hacerMini(path);HECHAS.add(path);n++;if(!callado&&n%4==0)toast(`Miniaturas ${n}/${tot}…`)}catch(e){f++}}};
+  tot=cola.length;await Promise.all([uno(),uno(),uno(),uno(),uno(),uno()]);
   if(n||!callado)toast(n?`Miniaturas creadas: ${n}`+(f?` (fallaron ${f})`:''):f?`No se pudieron crear ${f}`:'No faltaba ninguna')}
  finally{miniaturas.on=0}}
 $('#mini').onclick=()=>miniaturas(false);
