@@ -185,6 +185,8 @@ body,body *{font-family:'Noto Serif',Georgia,'Times New Roman',serif!important}
 @media (orientation:portrait){#ov{--g:min(420px,54vw,34vh)!important}}
 svg:has(#rg){position:relative;z-index:3}
 #ov:not(.armas) .br{display:none!important}
+#ov:not(.ready)>div{visibility:hidden}
+.ap{visibility:hidden}#ov.apuntado .ap{visibility:visible}
 #ov #ap-abajo{z-index:4}
 </style><script>if(location.hash!=='#admin'){document.documentElement.classList.add('lock','veil');history.scrollRestoration='manual'}</script><script>// ---- Calidad adaptativa: 2 alta / 1 media / 0 baja. Se decide al cargar según pantalla y equipo; si los cuadros van lentos baja sola y lo recuerda ----
 window.__Q=(function(){
@@ -331,8 +333,12 @@ float d=-sdr(p);
   $('#shot .marco').src=c.toDataURL()}
  gl.getExtension('WEBGL_lose_context')?.loseContext()}}
 
-{const b=$('#shot'),im=[...b.querySelectorAll('img')];let ok=0;const mostrar=()=>{if(!ok){ok=1;b.classList.add('listo')}};
- Promise.all(im.map(i=>i.decode().catch(()=>0))).then(mostrar);setTimeout(mostrar,4000)}
+// ---- Todo junto: la pantalla inicial recién se muestra cuando fuentes, botón, marco, gato y brazos están listos ----
+const LISTA=(()=>{const fuentes=Promise.all([document.fonts.load("400 20px 'Noto Serif'"),document.fonts.load("700 20px 'Noto Serif'")]).catch(()=>0);
+ const imgs=[...document.querySelectorAll('#shot img,#cat,.br img')].map(i=>i.decode().catch(()=>0));
+ const todo=Promise.all([fuentes,document.fonts.ready,...imgs]).then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ return Promise.race([todo,new Promise(r=>setTimeout(r,6000))])})();
+LISTA.then(()=>{$('#shot').classList.add('listo');$('#ov').classList.add('ready')});
 // ---- Los brazos apuntan al gato, sin tocar al tambor ni al gato y sin dejar cortes a la vista ----
 {const cat=$('#cat'),rad=Math.PI/180,ovl=$('#ov');
  // tip: punta del dedo (fracción de la imagen); dedo: ángulo natural del dedo; ar: alto/ancho
@@ -374,7 +380,7 @@ float d=-sdr(p);
   const best={I:lado('izq'),D:lado('der')};
   const fin={izq:best.I.P,der:best.D.P,abajo:hb.P};
   for(const k in B){const P=fin[k],ap=$('#ap-'+k),hh=P.w*B[k].ar;ST[k]={f:B[k].dedo+P.gi,g,gi:P.gi};
-   Object.assign(ap.style,{width:P.w+'px',left:P.tx-B[k].tip[0]*P.w+'px',top:P.ty-B[k].tip[1]*hh+'px',transformOrigin:B[k].tip[0]*100+'% '+B[k].tip[1]*100+'%',transform:`rotate(${P.gi}deg)`})}};
+   ovl.classList.add('apuntado');Object.assign(ap.style,{width:P.w+'px',left:P.tx-B[k].tip[0]*P.w+'px',top:P.ty-B[k].tip[1]*hh+'px',transformOrigin:B[k].tip[0]*100+'% '+B[k].tip[1]*100+'%',transform:`rotate(${P.gi}deg)`})}};
  // tocar un brazo: señala al gato de arriba a abajo, se queja y vuelve a apuntar
  const toca=(k,px,py)=>{const s=ST[k],m=mask[k];if(!s||!m)return 0;const ap=$('#ap-'+k),a=B[k],w=ap.offsetWidth,hh=ap.offsetHeight,ox=a.tip[0]*w,oy=a.tip[1]*hh,t=-s.gi*rad,
    dx=px-parseFloat(ap.style.left)-ox,dy=py-parseFloat(ap.style.top)-oy,lx=ox+dx*Math.cos(t)-dy*Math.sin(t),ly=oy+dx*Math.sin(t)+dy*Math.cos(t);
@@ -390,7 +396,7 @@ float d=-sdr(p);
  addEventListener('pointerdown',e=>{if(!ovl.classList.contains('cat-on')||ovl.classList.contains('pulled'))return;
   for(const k in B)if(!busy[k]&&toca(k,e.clientX,e.clientY)){e.preventDefault();reaccion(k);return}},true);
  // los brazos aparecen juntos, recién cuando están decodificados y ubicados
- Promise.all([...document.querySelectorAll('.br img')].map(i=>i.decode().catch(()=>0))).then(()=>{armar();apunta();ovl.classList.add('armas')});
+ LISTA.then(()=>{armar();apunta();ovl.classList.add('armas')});
  new ResizeObserver(apunta).observe(cat);addEventListener('resize',apunta)}
 
 
@@ -399,7 +405,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797566998';
+const WORLD_V='1797567179';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
@@ -419,7 +425,7 @@ function enter(){
  s.onerror=fallo;
  s.onload=async()=>{
   try{
-   const dec=Promise.all([...document.querySelectorAll('img.L')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+   const dec=Promise.all([document.fonts.ready,...[...document.querySelectorAll('img.L')].map(i=>i.decode?i.decode().catch(()=>{}):0)]);
    const gal=new Promise(r=>{(function k(){const im=[...document.querySelectorAll('#g .card img')];if(document.querySelector('#g .card')&&im.filter(i=>i.getBoundingClientRect().top<innerHeight).every(i=>i.complete))r();else setTimeout(k,100)})()});
    const ok=await Promise.race([Promise.all([dec,gal]).then(()=>true),new Promise(r=>setTimeout(()=>r(!!document.querySelector('#g .card')),15000))]);
    if(!ok)return s.onerror();
