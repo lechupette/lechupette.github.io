@@ -259,15 +259,16 @@ window.__Q=(function(){
 const $=s=>document.querySelector(s),R='imagenes/',P=R+'parallax/';
 const LEAF_EVERY=30000;
 // ---- Audio sintetizado ----
-let AC,NB,fanN;
-function audio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+let AC,NB,fanN,DISP;
+function audio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);fetch('audio/disparo.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(x=>DISP=x).catch(()=>{});const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
 function burst(t,g,dur,type,f){const s=AC.createBufferSource();s.buffer=NB;const h=AC.createBiquadFilter();h.type=type;h.frequency.value=f;const v=AC.createGain();v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(h);h.connect(v);v.connect(AC.destination);s.start(t);s.stop(t+dur+.02)}
 function fanSnd(on){if(!AC)return;const n=AC.currentTime;
  if(on){const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=AC.createGain();g.gain.value=0;const l=AC.createOscillator();l.frequency.value=34;const lg=AC.createGain();lg.gain.value=.12;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(AC.destination);s.start();l.start();g.gain.linearRampToValueAtTime(.35,n+1.5);fanN={s,l,g}}
  else if(fanN){const{s,l,g}=fanN;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+1);s.stop(n+1.1);l.stop(n+1.1);fanN=null}}
 
 // ---- Disparo de revólver sintetizado ----
-function tiro(){const t=AC.currentTime+.02,sr=AC.sampleRate,out=AC.createDynamicsCompressor();out.threshold.value=-6;out.ratio.value=12;out.attack.value=.002;out.release.value=.25;const vol=AC.createGain();vol.gain.value=1.28;out.connect(vol);vol.connect(AC.destination);
+function tiro(){if(DISP){const s=AC.createBufferSource(),v=AC.createGain();v.gain.value=.9;s.buffer=DISP;s.connect(v);v.connect(AC.destination);s.start();return}
+ const t=AC.currentTime+.02,sr=AC.sampleRate,out=AC.createDynamicsCompressor();out.threshold.value=-6;out.ratio.value=12;out.attack.value=.002;out.release.value=.25;const vol=AC.createGain();vol.gain.value=1.28;out.connect(vol);vol.connect(AC.destination);
  const sat=AC.createWaveShaper();sat.curve=Float32Array.from({length:1024},(_,i)=>Math.tanh((i/511.5-1)*4));sat.connect(out);
  const eco=AC.createConvolver(),ir=AC.createBuffer(2,sr*1.4|0,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.5)}eco.buffer=ir;const eg=AC.createGain();eg.gain.value=.3;sat.connect(eco);eco.connect(eg);eg.connect(out);
  const ruido=(g,dur,type,f)=>{const s=AC.createBufferSource();s.buffer=NB;const q=AC.createBiquadFilter();q.type=type;q.frequency.value=f;const v=AC.createGain();v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(q);q.connect(v);v.connect(sat);s.start(t,Math.random());s.stop(t+dur)};
@@ -347,21 +348,23 @@ void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
   for(let q=0;q<pts.length;q+=2){x=pts[q];y=pts[q+1];if(x>0&&x<W&&y>0&&y<H)vis++;
    if(Math.hypot(x-env.cx0,y-env.cy0)<env.rc||(x>env.l&&x<env.r&&y>env.t&&y<env.b)||(env.obs&&env.obs.has((x>>3)+','+(y>>3))))bad++}
   let oc=0;for(let q=0;q<cut.length;q+=2)if(cut[q]>-1&&cut[q]<W+1&&cut[q+1]>-1&&cut[q+1]<H+1)oc++;
-  return {c:(bad+oc)*30+(vis<pts.length/2*.28?5e3:0)+Math.abs(P.w-goal)*.3,pts,P}};
+  return {c:(bad+oc)*30+(vis<pts.length/2*.28?5e3:0)+(1-vis/(pts.length/2||1))*300+Math.abs(P.w-goal)*.3,pts,P}};
  const apunta=()=>{const g=cat.offsetWidth;if(!g||!mask.izq)return;
   const r=cat.getBoundingClientRect(),ch=cat.offsetHeight,cx=r.left+r.width/2,cy=r.bottom-ch/2,cs=$('#rg').closest('svg').getBoundingClientRect(),m6=g*.06;
   const env={cx0:cs.left+cs.width/2,cy0:cs.top+cs.height/2,rc:Math.min(cs.width,cs.height)/2*.98+4,l:cx-g/2-m6,r:cx+g/2+m6,t:cy-ch/2-m6,b:cy+ch/2+m6+g};
   const dist=(tx,ty,ang)=>{const c=Math.cos(ang),s=Math.sin(ang);return Math.min(c>.05?tx/c:c<-.05?(tx-innerWidth)/c:1e9,s>.05?ty/s:s<-.05?(ty-innerHeight)/s:1e9)};
-  let best=null;
-  for(const th of [8,14,20,26,32,38,44,50,56,62,68])for(const d of [.62,.75,.9,1.1,1.35,1.7]){
-   const tx=cx-Math.cos(th*rad)*g*d,ty=cy-Math.sin(th*rad)*g*d;if(tx<0||ty<0)continue;
-   const gi=th-B.izq.dedo,n=dist(tx,ty,(B.izq.eje+gi)*rad)*1.35/B.izq.largo;
-   for(const ws of [1,1.3,1.7]){const w=Math.max(g*1.0,n*ws),I=prueba('izq',{tx,ty,gi,w},env,g*1.9);if(best&&I.c>=best.c)continue;
-    const D=prueba('der',{tx:cx+(cx-tx),ty,gi:(180-th)-B.der.dedo,w},env,g*1.9),c=I.c+D.c;if(!best||c<best.c)best={c,I,D}}}
-  const obs=new Set();for(const R of [best.I,best.D])for(let q=0;q<R.pts.length;q+=2)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)obs.add(((R.pts[q]>>3)+u)+','+((R.pts[q+1]>>3)+v));
-  env.obs=obs;let hb=null;
-  for(const gi of [66,76,86,96,106,116])for(const d of [.62,.8,1,1.3,1.7,2.1]){const f=(B.abajo.dedo+gi)*rad,tx=cx-Math.cos(f)*g*d,ty=cy-Math.sin(f)*g*d;if(tx<0)continue;
-   for(const ws of [1,1.25,1.6]){const w=Math.max(g*.9,tx*1.65*ws),X=prueba('abajo',{tx,ty,gi,w},env,g*1.3);if(!hb||X.c<hb.c)hb=X}}
+  let hb=null;
+  for(const gi of [80,88,96,104,112,120])for(const d of [.62,.8,1,1.3,1.7,2.1]){const f=(B.abajo.dedo+gi)*rad,tx=cx-Math.cos(f)*g*d,ty=cy-Math.sin(f)*g*d;if(tx<0)continue;
+   for(const ws of [1,1.25,1.6]){const w=Math.max(g*.9,tx*1.65*ws),X=prueba('abajo',{tx,ty,gi,w},env,g*1.3);X.c+=Math.max(0,ty-(cy-g*.08))*4+Math.max(0,(cy-g*.6)-ty)*4;if(!hb||X.c<hb.c)hb=X}}
+  const obs=new Set();for(let q=0;q<hb.pts.length;q+=2)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)obs.add(((hb.pts[q]>>3)+u)+','+((hb.pts[q+1]>>3)+v));
+  env.obs=obs;
+  const lado=k=>{const L=k==='izq',a=B[k];let best=null;
+   for(const th of [8,14,20,26,32,38,44,50,56,62,68])for(const d of [.62,.75,.9,1.1,1.35,1.7]){
+    const ang=L?th:180-th,tx=cx-Math.cos(ang*rad)*g*d,ty=cy-Math.sin(ang*rad)*g*d;if(tx<0||ty<0||tx>innerWidth)continue;
+    const gi=ang-a.dedo,n=dist(tx,ty,(a.eje+gi)*rad)*1.35/a.largo;
+    for(const ws of [1,1.3,1.7]){const X=prueba(k,{tx,ty,gi,w:Math.max(g*1.0,n*ws)},env,g*1.9);if(!best||X.c<best.c)best=X}}
+   return best};
+  const best={I:lado('izq'),D:lado('der')};
   const fin={izq:best.I.P,der:best.D.P,abajo:hb.P};
   for(const k in B){const P=fin[k],ap=$('#ap-'+k),hh=P.w*B[k].ar;ST[k]={f:B[k].dedo+P.gi,g,gi:P.gi};
    Object.assign(ap.style,{width:P.w+'px',left:P.tx-B[k].tip[0]*P.w+'px',top:P.ty-B[k].tip[1]*hh+'px',transformOrigin:B[k].tip[0]*100+'% '+B[k].tip[1]*100+'%',transform:`rotate(${P.gi}deg)`})}};
@@ -389,7 +392,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797548165';
+const WORLD_V='1797565863';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true,last=performance.now();const t0=last;
