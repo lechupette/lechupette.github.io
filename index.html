@@ -406,7 +406,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797596393';
+const WORLD_V='1797614274';
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true;const t0=performance.now(),e=1+Math.floor(Math.random()*5);
@@ -460,7 +460,7 @@ function enter(){
 <h2>Esperando tu decisión <span id="nq"></span></h2><div id="reqs"></div>
 <h2>En votación <span id="ni"></span></h2><div id="vot"></div>
 </section>
-<section id="s-man" hidden><h2>Mantenimiento</h2><div class="card"><p>Las imágenes rechazadas dejan su archivo guardado en Supabase. Esto lo borra.</p><button id="clean" class="gh">Borrar archivos de imágenes rechazadas</button></div></section>
+<section id="s-man" hidden><h2>Mantenimiento</h2><div class="card"><p>Las imágenes rechazadas dejan su archivo guardado en Supabase. Esto lo borra.</p><button id="clean" class="gh">Borrar archivos de imágenes rechazadas</button></div><div class="card"><p>La galería muestra una copia webp liviana de cada imagen aprobada y abre el original solo al ampliarla. Esto crea las copias que falten (se hace solo al entrar y al aprobar).</p><button id="mini" class="gh">Crear miniaturas webp</button></div></section>
 </div></div>
 <div id="alb"><img id="albi" alt=""></div><div id="toast"></div>
 </div>
@@ -525,7 +525,7 @@ async function api(u,o={}){const go=()=>fetch(SB+u,{...o,headers:{...H(),...(o.h
 const J=async u=>(await api(u)).json();
 const patch=(u,b)=>api(u,{method:'PATCH',body:JSON.stringify(b)});
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200)}
-function enter(){$('#login').hidden=true;$('#app').hidden=false;load();setInterval(refresh,30*60*1000);setInterval(()=>{if(!document.hidden)load()},15000)}
+function enter(){$('#login').hidden=true;$('#app').hidden=false;load();setTimeout(()=>miniaturas(true),4000);setInterval(refresh,30*60*1000);setInterval(()=>{if(!document.hidden)load()},15000)}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';
  try{const d=await auth({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value},'password');
   if(!d.access_token){$('#err').textContent='Error: '+(d.msg||d.error_description||d.message||JSON.stringify(d));return}
@@ -582,8 +582,23 @@ async function decide(x,c,ok){c.style.opacity=.4;
   await patch(`/rest/v1/requests?id=eq.${x.id}`,{status:ok?'accepted':'rejected'});
   toast(ok?'Aceptada: acá abajo están sus imágenes':'Rechazada y borrada')}catch(e){toast('Error')}
  sig={};load()}
-async function act(i,ok){await patch(`/rest/v1/images?id=eq.${i.id}`,{status:ok?'approved':'rejected'});toast(ok?'Aprobada':'Rechazada');sig={};load()}
-async function actAll(x,ok){await patch(`/rest/v1/images?request_id=eq.${x.id}&status=eq.voting`,{status:ok?'approved':'rejected'});toast(ok?'Todas aprobadas':'Todas rechazadas');sig={};load()}
+async function act(i,ok){await patch(`/rest/v1/images?id=eq.${i.id}`,{status:ok?'approved':'rejected'});toast(ok?'Aprobada':'Rechazada');sig={};load();if(ok)miniaturas(true)}
+async function actAll(x,ok){await patch(`/rest/v1/images?request_id=eq.${x.id}&status=eq.voting`,{status:ok?'approved':'rejected'});toast(ok?'Todas aprobadas':'Todas rechazadas');sig={};load();if(ok)miniaturas(true)}
+
+// ---- Miniaturas webp: una copia liviana por imagen aprobada (t/<ruta>.webp); la galería la usa y el original queda para ampliar ----
+const THUMB=p=>'t/'+p.replace(/\.[^.]+$/,'.webp'),HECHAS=new Set();
+async function hacerMini(p){const r=await fetch(PUB(p));if(!r.ok)throw 0;const bm=await createImageBitmap(await r.blob()),s=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ const b=await new Promise(res=>c.toBlob(res,'image/webp',.82));if(!b||b.type!=='image/webp')throw 0;
+ const u=await api('/storage/v1/object/gallery/'+THUMB(p),{method:'POST',headers:{'Content-Type':'image/webp','x-upsert':'true'},body:b});if(!u.ok)throw 0}
+async function miniaturas(callado){if(miniaturas.on)return;miniaturas.on=1;let n=0,f=0;
+ try{const l=await J('/rest/v1/images?status=eq.approved&select=path&limit=1000');if(!Array.isArray(l))return;
+  for(const {path} of l){if(/\.gif$/i.test(path)||HECHAS.has(path))continue;
+   if((await fetch(PUB(THUMB(path)),{method:'HEAD'})).ok){HECHAS.add(path);continue}
+   try{await hacerMini(path);HECHAS.add(path);n++;if(!callado&&n%5==0)toast('Miniaturas: '+n)}catch(e){f++}}
+  if(n||!callado)toast(n?`Miniaturas creadas: ${n}`+(f?` (fallaron ${f})`:''):f?`No se pudieron crear ${f}`:'No faltaba ninguna')}
+ finally{miniaturas.on=0}}
+$('#mini').onclick=()=>miniaturas(false);
 $('#clean').onclick=async()=>{let n=0;
  for(;;){const l=await J('/rest/v1/images?status=eq.rejected&select=id,path&limit=100');if(!Array.isArray(l)||!l.length)break;
   const r=await api('/storage/v1/object/gallery',{method:'DELETE',body:JSON.stringify({prefixes:l.map(i=>i.path)})});if(!r.ok){toast('Error borrando');return}

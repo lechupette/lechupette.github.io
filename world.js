@@ -246,13 +246,13 @@ let skl=0;(function loop(){if(__Q.t<2&&(skl^=1)){requestAnimationFrame(loop);ret
 
 // ---- Galería: 32 imágenes aprobadas al azar, desde Supabase ----
 const SB='https://yntydgijvqfljotkmrwj.supabase.co',KEY='sb_publishable_0RMkaYRnG_xiTOxkmRhuSA_DtfDpvLf',H={apikey:KEY};
-const GU=p=>`${SB}/storage/v1/object/public/gallery/${p}`;
+const GU=p=>`${SB}/storage/v1/object/public/gallery/${p}`,TU=p=>GU('t/'+p.replace(/\.[^.]+$/,'.webp'));
 let loading=false;
 async function show(){if(loading)return;loading=true;
  try{const r=await fetch(`${SB}/rest/v1/rpc/random_images`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({n:[10,18,32][__Q.t]})});
   const l=await r.json();
   if(!Array.isArray(l)||!l.length){console.warn('no hay imágenes aprobadas todavía');loading=false;return}
-  $('#g').innerHTML=l.map(p=>`<div class="card bl"><img loading="lazy" decoding="async" src="${GU(p)}" alt="" onerror="console.warn('no carga:',this.src)"></div>`).join('')}
+  $('#g').innerHTML=l.map(p=>`<div class="card bl"><img loading="lazy" decoding="async" src="${/\.gif$/i.test(p)?GU(p):TU(p)}" data-o="${GU(p)}" alt="" onerror="if(this.dataset.o&&this.src!==this.dataset.o)this.src=this.dataset.o;else console.warn('no carga:',this.src)"></div>`).join('')}
  catch(e){console.warn('error cargando galería',e)}
  loading=false}
 // ---- Petición con imágenes: el admin lee primero el texto; las imágenes solo se ven si acepta ----
@@ -321,7 +321,7 @@ function fitLb(){const i=$('#lbi');if(!i.naturalWidth)return;
  i.style.width=Math.floor(i.naturalWidth*k)+'px';i.style.height=Math.floor(i.naturalHeight*k)+'px'}
 function openLb(src,host){const l=$('#lb'),i=$('#lbi');(host||document.body).append(l);i.style.width='';i.style.height='';i.src=src;l.classList.add('open');if(i.complete)fitLb()}
 $('#lbi').onload=fitLb;addEventListener('resize',fitLb);document.addEventListener('fullscreenchange',fitLb);
-$('#g').onclick=e=>{const i=e.target.closest('img');if(i)openLb(i.src)};
+$('#g').onclick=e=>{const i=e.target.closest('img');if(i)openLb(i.dataset.o||i.src)};
 function closeLb(){if(document.fullscreenElement)document.exitFullscreen();$('#lb').classList.remove('open')}
 $('#cl').onclick=closeLb;
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#lb').requestFullscreen()}catch(e){}};
