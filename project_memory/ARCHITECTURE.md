@@ -3,7 +3,7 @@
 ## Unidades de código [HECHO]
 | unidad | líneas | bytes | rol |
 |---|---|---|---|
-| index.html `<style>` | 5–196 | — | CSS único de todo el sitio (puerta, mundo, admin con prefijo `#adm`) |
+| CSS | **etapa 1:** `css/estilos-1.css` + `<style>` inline (solo `#lensin`) + `css/estilos-2.css`; en 9b30537 era index.html:5–196 | 14.896 bytes | CSS único de todo el sitio (puerta, mundo, admin con prefijo `#adm`), entrelazado: no reordenar |
 | script1 | 196 | 118 | `lock`/`veil` en `<html>` salvo `#admin`; `scrollRestoration='manual'` |
 | script2 | 196–207 | 1119 | `window.__Q` calidad adaptativa 0/1/2 (`localStorage.q`), sonda de FPS a los 4 s |
 | script3 | 269–453 | 17416 | audio, ruleta, shader marco cromado, `LISTA` (compuerta de carga), brazos, `enter()` |

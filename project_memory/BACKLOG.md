@@ -13,7 +13,7 @@ Nada de esto se aplica sin aprobación. Severidad: A alta / M media / B baja.
 | B6 | B | Con `SNIPER_ON=false` siguen activos: `setInterval` 200 ms (world.js:391) y `pointermove` global (world.js:378); ~9,6 KB de código inactivo (l.375–499) | verificado |
 | B7 | B | `setInterval(showCps,100)` siempre activo | world.js:355 |
 | B8 | B | Dos handlers `pointerdown` en `#cat` | index.html:303 y 515 |
-| B9 | B | `WORLD_V` manual (cache-buster); index.html sin versión | index.html:413 |
+| B9 | B | `WORLD_V` manual (cache-buster); index.html sin versión; desde la etapa 1 los CSS llevan `?v=1` también manual | index.html:413 (9b30537) |
 | B10 | B | 7 recursos sin referencia textual: boton-gatillo, boton-rojo-2, boton-rojo-3, marco-cromo-2, galeria/f2490400.png (2,7 MB), gatillo_1.png, ojo_seguir.gif. NO borrar sin verificar (pueden ser históricos del dueño) | inventario |
 | B11 | M | Imágenes muy pesadas: cielo_base_1.webp 1,7 MB, linea_arboles_tras_medio_2.webp 1,8 MB, mugre_accesorio.webp 2,5 MB; capas completas ≫ capas `-s` | inventario |
 | B12 | M | Sin pruebas automáticas ni CI. **Parcialmente resuelto**: `tests/` (etapa 0). Sigue sin CI | README §11 |
@@ -33,3 +33,8 @@ Nada de esto se aplica sin aprobación. Severidad: A alta / M media / B baja.
 
 ## No verificado
 No se ejecutó el sitio en esta auditoría. No se consultó `get_issues` ni Auth/Edge Functions. Sin rendimiento en dispositivos reales.
+
+## Propuestas surgidas en la etapa 1 [PROPUESTA]
+- P1: confirmar en Safari y Firefox que `filter:url(#lensf)` funciona desde una hoja externa; si sí, mover esa regla a `estilos-1.css` y quitar el `<style>` inline (cambio de 1 línea, validar con tests).
+- P2: reparto del CSS por sistema (base/puerta/mundo/admin) solo si se demuestra con el volcado de estilos computados que no cambia la cascada; hoy no se hace.
+- P3: los scripts del repack dependen del reloj y varían entre corridas del original; usar `tests/` como referencia.

@@ -5,3 +5,4 @@
 - 2026-12-18 commit 9b30537: estado de referencia (= `main`).
 - 2026-12-19: backup `Parallax_BACKUP_PRE_REORGANIZATION` creado y verificado; rama `reorganizacion` creada; `project_memory/` y auditoría (sin cambios de código).
 - 2026-12-19: plan aprobado por el dueño («OK»). **Etapa 0 completa**: `tests/` (pruebas de caracterización con Supabase simulado) + referencia `tests/baseline_9b30537/`. Sin cambios en `index.html`/`world.js`.
+- 2026-12-19: **Etapa 1 completa** (commit c43d8e8): CSS extraído a `css/estilos-1.css` y `css/estilos-2.css` (+ regla `#lensin` inline). Verificación: CSS idéntico byte a byte; 39/39 comparaciones IGUALES contra la referencia de 9b30537. Pruebas reforzadas en 871820d.
