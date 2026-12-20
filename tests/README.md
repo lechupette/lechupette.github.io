@@ -36,6 +36,11 @@ Hay propiedades que varían entre corridas del **mismo** código por animaciones
 ## Verificación estructural de la etapa 1
 `python3 tests/verify_css_extraction.py`: el CSS original == `css/estilos-1.css` + `<style>` inline + `css/estilos-2.css` (byte a byte, mismo orden) y el resto de `index.html` es idéntico al original.
 
+## Verificación estructural de la etapa 2
+- `python3 tests/verify_config_extraction.py`: valores de `config.js` == literales originales; los pares URL/key de `index.html` y `world.js` eran idénticos entre sí; revirtiendo la tabla de sustituciones se reconstruye **exactamente** el texto de la etapa 1 (`c43d8e8`); no quedan literales; `config.js` se carga antes del primer uso.
+- `python3 tests/check_config_values.py --a <original> --b <candidato>`: lee en ejecución `SB`, `KEY`, `WORLD_V`, `H`, `GU`, `TU` y la URL con la que se pide `world.js`.
+- Cobertura en ejecución de las rutas centralizadas: pedidos REST, RPC (5 funciones), Auth, Storage público (GET/HEAD) y Storage de escritura (POST). **No se ejercitan en ejecución** los dos `DELETE` de Storage del admin (borrado de rechazadas): solo los cubre la prueba estática reversible.
+
 ## Lecciones de diseño de las pruebas [HECHO]
 - Las capturas y volcados tomados a un tiempo fijo después de un evento compiten con timers de la página (balas del tambor cada 550 ms, carga de `world.js`). Se resolvió esperando una condición lógica y volcando en la misma tarea JS (`snap_atomic`) y reteniendo `world.js` donde corresponde.
 - Los scripts del repack (`herramientas_de_prueba/`) dependen del reloj: varían entre corridas del original; no sirven como prueba concluyente de equivalencia.
