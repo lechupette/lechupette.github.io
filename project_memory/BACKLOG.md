@@ -16,7 +16,7 @@ Nada de esto se aplica sin aprobación. Severidad: A alta / M media / B baja.
 | B9 | B | `WORLD_V` manual (cache-buster); index.html sin versión | index.html:413 |
 | B10 | B | 7 recursos sin referencia textual: boton-gatillo, boton-rojo-2, boton-rojo-3, marco-cromo-2, galeria/f2490400.png (2,7 MB), gatillo_1.png, ojo_seguir.gif. NO borrar sin verificar (pueden ser históricos del dueño) | inventario |
 | B11 | M | Imágenes muy pesadas: cielo_base_1.webp 1,7 MB, linea_arboles_tras_medio_2.webp 1,8 MB, mugre_accesorio.webp 2,5 MB; capas completas ≫ capas `-s` | inventario |
-| B12 | M | Sin pruebas automáticas ni CI | README §11 |
+| B12 | M | Sin pruebas automáticas ni CI. **Parcialmente resuelto**: `tests/` (etapa 0). Sigue sin CI | README §11 |
 | B13 | M | Refresh token de admin en `localStorage.adm` (lo expondría cualquier XSS; no se encontró XSS) | index.html:524 |
 | B14 | B | Baneo de ruleta y de sniper solo del lado cliente (no es seguridad) | claves `dead`, `ban5` |
 

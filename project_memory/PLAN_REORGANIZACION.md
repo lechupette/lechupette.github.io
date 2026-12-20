@@ -17,7 +17,7 @@ Interfaces: cada módulo exporta `init(ctx)`; el estado compartido (`EX/EY/pv`, 
 ## Etapas (orden por riesgo creciente y dependencias)
 | # | Cambio | Resuelve | Archivos | Riesgo | Cómo se comprueba |
 |---|---|---|---|---|---|
-| 0 | **Red de seguridad**: scripts Playwright con Supabase simulado (`page.route`), `Math.random` fijo, capturas base, inventario de ids/clases del DOM, registro de requests y de claves de localStorage, contador de errores de consola | B12 | `tests/` (nuevo) | Nulo (no toca el sitio) | La línea base corre contra 9b30537 y da siempre lo mismo (ejecutar 3 veces) |
+| 0 ✅ | **Red de seguridad** (hecha 2026-12-19; ver `tests/README.md`): scripts Playwright con Supabase simulado (`page.route`), `Math.random` fijo, capturas base, inventario de ids/clases del DOM, registro de requests y de claves de localStorage, contador de errores de consola | B12 | `tests/` (nuevo) | Nulo (no toca el sitio) | La línea base corre contra 9b30537 y da siempre lo mismo (ejecutar 3 veces) |
 | 1 | Extraer CSS a `css/*.css` sin cambiar reglas ni orden | HTML/CSS/JS mezclados | index.html + css/ | Bajo (cascada, FOUC; riesgo de pantalla sin estilo antes del `lock`) | Mismos estilos computados de todos los ids; capturas idénticas en 3 tamaños (vertical, horizontal, escritorio) |
 | 2 | `config.js` único (URL/key/rutas/`WORLD_V`) | B1, B9 | index.html, world.js | Bajo | Requests registrados idénticos (URL, headers, cuerpo) |
 | 3 | Partir world.js e index.html en archivos **clásicos** por sistema, mismo orden de carga, mismos globales | B2 (legibilidad) | todo | Medio-bajo (orden de carga, `?v=` por archivo) | Línea base completa de etapa 0; diff de `window` (nombres globales) = igual |
