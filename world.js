@@ -245,18 +245,18 @@ let skl=0;(function loop(){if(__Q.t<2&&(skl^=1)){requestAnimationFrame(loop);ret
  requestAnimationFrame(loop)})();
 
 // ---- Galería: 32 imágenes aprobadas al azar, desde Supabase ----
-const SB='https://yntydgijvqfljotkmrwj.supabase.co',KEY='sb_publishable_0RMkaYRnG_xiTOxkmRhuSA_DtfDpvLf',H={apikey:KEY};
-const GU=p=>`${SB}/storage/v1/object/public/gallery/${p}`,TU=p=>GU('t/'+p.replace(/\.[^.]+$/,'.webp'));
+const SB=PARALLAX_CONFIG.supabase.url,KEY=PARALLAX_CONFIG.supabase.key,H={apikey:KEY};
+const GU=p=>`${SB}${PARALLAX_CONFIG.rutas.storagePublic}${p}`,TU=p=>GU('t/'+p.replace(/\.[^.]+$/,'.webp'));
 let loading=false;
 async function show(){if(loading)return;loading=true;
- try{const r=await fetch(`${SB}/rest/v1/rpc/random_images`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({n:[10,18,32][__Q.t]})});
+ try{const r=await fetch(`${SB}${PARALLAX_CONFIG.rutas.rpc}random_images`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({n:[10,18,32][__Q.t]})});
   const l=await r.json();
   if(!Array.isArray(l)||!l.length){console.warn('no hay imágenes aprobadas todavía');loading=false;return}
   $('#g').innerHTML=l.map(p=>`<div class="card bl"><img loading="lazy" decoding="async" src="${/\.gif$/i.test(p)?GU(p):TU(p)}" data-o="${GU(p)}" alt="" onload="this.parentNode.classList.add('ok')" onerror="if(this.dataset.o&&this.src!==this.dataset.o)this.src=this.dataset.o;else console.warn('no carga:',this.src)"></div>`).join('')}
  catch(e){console.warn('error cargando galería',e)}
  loading=false}
 // ---- Petición con imágenes: el admin lee primero el texto; las imágenes solo se ven si acepta ----
-const rpc=(f,b)=>fetch(`${SB}/rest/v1/rpc/${f}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const rpc=(f,b)=>fetch(`${SB}${PARALLAX_CONFIG.rutas.rpc}${f}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
 $('#upb').onclick=()=>{$('#qs').textContent='';$('#qd').showModal()};
 $('#qf').onsubmit=async e=>{e.preventDefault();
@@ -268,7 +268,7 @@ $('#qf').onsubmit=async e=>{e.preventDefault();
  try{const id=await rpc('create_request',{msg:m,contact:$('#qc').value.trim()});if(typeof id!=='string')throw 0;
   for(const f of fs){const p=`${id}/${crypto.randomUUID()}.${EXT[f.type]}`;
    if(await rpc('register_image',{req:id,p})!==true)throw 0;
-   const r=await fetch(`${SB}/storage/v1/object/gallery/${p}`,{method:'POST',headers:{...H,'Content-Type':f.type},body:f});if(!r.ok)throw 0}
+   const r=await fetch(`${SB}${PARALLAX_CONFIG.rutas.storageBucket}/${p}`,{method:'POST',headers:{...H,'Content-Type':f.type},body:f});if(!r.ok)throw 0}
   $('#qs').textContent='Listo. Tu petición fue enviada y será revisada.';$('#qf').reset()}
  catch(_){$('#qs').textContent='No se pudo enviar. Probá de nuevo.'}
  b.disabled=false};

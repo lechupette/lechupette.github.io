@@ -14,7 +14,7 @@ window.__Q=(function(){
  if(!window.__NOQ){let tries=0;const probe=()=>{const d=[];let l=performance.now(),k=0;(function f(now){const dt=now-l;l=now;if(dt<1000)d.push(dt);if(++k<120)requestAnimationFrame(f);
   else{d.sort((a,b)=>a-b);if(d.length>60&&d[d.length>>1]>50&&Q.t>0)Q.set(Q.t-1,true);if(++tries<2)setTimeout(probe,4000)}})(l)};setTimeout(probe,4000)}
  return Q})();
-</script></head><body>
+</script><script src="config.js?v=1"></script></head><body>
 <div id="vig" class="bl"></div>
 <div id="eye" class="L bl" style="left:0;top:50%;margin-top:-110px;width:220px;height:220px;z-index:55;pointer-events:auto;touch-action:none;border-radius:50%;overflow:hidden"><div id="lens"><div id="lensin"><div id="scn"></div></div></div><canvas id="eyec"></canvas></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lensf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="lensmap" x="0" y="0" width="180" height="180" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="48" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -220,7 +220,7 @@ if(blocked>Date.now())dead();
 
 
 // ---- Entrada: tras sobrevivir al tiro NO está cargado nada del sitio. La ruleta queda girando como rueda de carga mientras se descarga y arma el mundo ----
-const WORLD_V='1797634580';
+const WORLD_V=PARALLAX_CONFIG.worldV;
 function enter(){
  const ov=$('#ov');ov.classList.add('loading');
  let go=true;const t0=performance.now(),e=1+Math.floor(Math.random()*5);
@@ -235,7 +235,7 @@ function enter(){
  const txt=document.createElement('p');txt.id='cgd';txt.textContent='Cargando...';ov.firstElementChild.append(txt);
  let full;const lleno=new Promise(r=>full=r);
  [0,1,2,3,4,5].filter(i=>i&&i!==e).forEach((i,k)=>setTimeout(()=>{const b=bala.cloneNode(true);b.setAttribute('transform',`rotate(${i*60} 100 100) translate(100 45)`);cyl.append(b);burst(AC.currentTime,.35,.04,'bandpass',1800);if(k==3)setTimeout(full,250)},550*(k+1)));
- const s=document.createElement('script');s.src='world.js?v='+WORLD_V;
+ const s=document.createElement('script');s.src=PARALLAX_CONFIG.rutas.world+'?v='+WORLD_V;
  let roto=false;
  const fallo=async()=>{if(roto)return;roto=true;await lleno;
   const u=bala.cloneNode(true);u.setAttribute('transform',`rotate(${e*60} 100 100) translate(100 45)`);await new Promise(r=>setTimeout(r,550));cyl.append(u);burst(AC.currentTime,.35,.04,'bandpass',1800);
@@ -326,10 +326,10 @@ document.getElementById('shot').addEventListener('click',()=>document.getElement
 addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()},true);
 function startAdmin(){
 
-const SB='https://yntydgijvqfljotkmrwj.supabase.co',KEY='sb_publishable_0RMkaYRnG_xiTOxkmRhuSA_DtfDpvLf';
+const SB=PARALLAX_CONFIG.supabase.url,KEY=PARALLAX_CONFIG.supabase.key;
 const $=s=>document.querySelector('#adm '+s);let T='',sig={},focusId=null;
 const H=()=>({apikey:KEY,Authorization:'Bearer '+T,'Content-Type':'application/json'});
-const PUB=p=>`${SB}/storage/v1/object/public/gallery/${p}`;
+const PUB=p=>`${SB}${PARALLAX_CONFIG.rutas.storagePublic}${p}`;
 const when=t=>new Date(t).toLocaleString('es');
 const ST={get(){try{return JSON.parse(localStorage.getItem('adm'))}catch(e){return null}},set(v){try{v?localStorage.setItem('adm',JSON.stringify(v)):localStorage.removeItem('adm')}catch(e){}}};
 const auth=async(b,t)=>(await fetch(`${SB}/auth/v1/token?grant_type=${t}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
@@ -390,7 +390,7 @@ function drawVot(v){const g=$('#vot');g.textContent='';
   if(focusId===x.id){focusId=null;c.scrollIntoView({behavior:'smooth',block:'start'})}}}
 async function decide(x,c,ok){c.style.opacity=.4;
  try{if(!ok){const l=await J(`/rest/v1/images?request_id=eq.${x.id}&select=path`);
-   if(l.length)await api('/storage/v1/object/gallery',{method:'DELETE',body:JSON.stringify({prefixes:l.map(i=>i.path)})});
+   if(l.length)await api(PARALLAX_CONFIG.rutas.storageBucket,{method:'DELETE',body:JSON.stringify({prefixes:l.map(i=>i.path)})});
    await patch(`/rest/v1/images?request_id=eq.${x.id}`,{status:'rejected'})}
   else{await patch(`/rest/v1/images?request_id=eq.${x.id}&status=eq.pending`,{status:'voting'});focusId=x.id}
   await patch(`/rest/v1/requests?id=eq.${x.id}`,{status:ok?'accepted':'rejected'});
@@ -405,7 +405,7 @@ async function hacerMini(p){const r=await fetch(PUB(p));if(!r.ok)throw 0;const o
  c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
  let b=await new Promise(res=>c.toBlob(res,'image/webp',.82));if(!b||b.type!=='image/webp')throw 0;
  if(orig.type==='image/webp'&&(s===1||orig.size<=b.size))b=orig;   // ya es webp y liviano: se usa tal cual
- const u=await api('/storage/v1/object/gallery/'+THUMB(p),{method:'POST',headers:{'Content-Type':'image/webp','x-upsert':'true'},body:b});if(!u.ok)throw 0}
+ const u=await api(PARALLAX_CONFIG.rutas.storageBucket+'/'+THUMB(p),{method:'POST',headers:{'Content-Type':'image/webp','x-upsert':'true'},body:b});if(!u.ok)throw 0}
 async function miniaturas(callado){if(miniaturas.on)return;miniaturas.on=1;let n=0,f=0,tot=0;
  try{const l=await J('/rest/v1/images?status=in.(approved,voting)&select=path&limit=1000');if(!Array.isArray(l))return;
   const cola=l.map(x=>x.path).filter(p=>!/\.gif$/i.test(p)&&!HECHAS.has(p));
@@ -418,7 +418,7 @@ async function miniaturas(callado){if(miniaturas.on)return;miniaturas.on=1;let n
 $('#mini').onclick=()=>miniaturas(false);
 $('#clean').onclick=async()=>{let n=0;
  for(;;){const l=await J('/rest/v1/images?status=eq.rejected&select=id,path&limit=100');if(!Array.isArray(l)||!l.length)break;
-  const r=await api('/storage/v1/object/gallery',{method:'DELETE',body:JSON.stringify({prefixes:l.map(i=>i.path)})});if(!r.ok){toast('Error borrando');return}
+  const r=await api(PARALLAX_CONFIG.rutas.storageBucket,{method:'DELETE',body:JSON.stringify({prefixes:l.map(i=>i.path)})});if(!r.ok){toast('Error borrando');return}
   await api(`/rest/v1/images?id=in.(${l.map(i=>i.id).join(',')})`,{method:'DELETE'});n+=l.length}
  toast(n?`Borradas: ${n}`:'No hay archivos de rechazadas')};
 
