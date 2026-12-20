@@ -21,6 +21,9 @@ Esperar la aprobación de la etapa 3 (partir `index.html`/`world.js` en archivos
 3. Cualquier diferencia fuera de la máscara se investiga, no se acepta.
 Chromium: ver `tests/README.md` (npm `@sparticuz/chromium`, extraído en `/tmp/chromium`).
 
+## Regla de las verificaciones estáticas
+Cada `tests/verify_*.py` prueba SU etapa y debe seguir pasando en las etapas posteriores (se corrigió `verify_css_extraction.py` en la etapa 2: su comprobación «resto de index.html idéntico» solo es válida con `--strict-rest` sobre `c43d8e8`). Al cerrar una etapa: correr todos los `verify_*` sobre un clon limpio de la rama publicada.
+
 ## Convenciones
 - Los números de línea de project_memory corresponden a 9b30537; en la rama, `index.html` posterior a la línea 196 original resta 190 (la etapa 2 no cambió el número de líneas de index.html ni de world.js).
 - Fecha de las sesiones: 2026-12-20 (las anteriores quedaron rotuladas 2026-12-19).

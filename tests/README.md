@@ -34,7 +34,7 @@ Hay propiedades que varían entre corridas del **mismo** código por animaciones
 - Pedidos a Supabase: conjunto único de pedidos + lista ordenada de mutaciones (POST/PATCH/DELETE).
 
 ## Verificación estructural de la etapa 1
-`python3 tests/verify_css_extraction.py`: el CSS original == `css/estilos-1.css` + `<style>` inline + `css/estilos-2.css` (byte a byte, mismo orden) y el resto de `index.html` es idéntico al original.
+`python3 tests/verify_css_extraction.py` (con `--strict-rest` solo sobre el árbol de la etapa 1, `c43d8e8`; en etapas posteriores comprueba que el bloque de CSS no cambió): el CSS original == `css/estilos-1.css` + `<style>` inline + `css/estilos-2.css` (byte a byte, mismo orden) y el resto de `index.html` es idéntico al original.
 
 ## Verificación estructural de la etapa 2
 - `python3 tests/verify_config_extraction.py`: valores de `config.js` == literales originales; los pares URL/key de `index.html` y `world.js` eran idénticos entre sí; revirtiendo la tabla de sustituciones se reconstruye **exactamente** el texto de la etapa 1 (`c43d8e8`); no quedan literales; `config.js` se carga antes del primer uso.
