@@ -19,13 +19,26 @@ python3 tests/compare.py /tmp/t/ref /tmp/t/cand        # exit 0 = iguales
 `tests/baseline_9b30537/` trae la referencia ya generada (se puede comparar directo contra ella con el mismo Chromium).
 
 ## Escenarios
-`puerta` (3 tamaños) · `entrada_ok` (sobrevive, calidad 2) · `entrada_calidad_baja` · `muerte` (baneo + recarga) · `sin_conexion` (world.js bloqueado) · `interacciones` (visor, enviar petición con 2 imágenes, votar, ventilador, scroll) · `admin` (login, listas, generador de miniaturas).
+`puerta` (3 tamaños) · `puerta_gato` (gato y brazos; tambor con exactamente 4 hijos durante el tiro, volcado atómico) · `entrada_ok` (sobrevive, calidad 2) · `entrada_calidad_baja` · `muerte` (baneo + recarga) · `sin_conexion` (world.js bloqueado) · `interacciones` (visor, enviar petición con 2 imágenes, votar, ventilador, scroll) · `admin` (login, listas, generador de miniaturas).
 Determinismo: `Math.random` con semilla, `__NOQ` (apaga la sonda de calidad), hardware simulado (8 núcleos; 2 en el escenario de calidad baja), espera a que la escena se asiente.
+
+## Volcado completo de estilos computados
+Cada estado clave guarda `fullstyles_<estado>.json.gz`: **todas** las propiedades computadas de **todos** los elementos (≈ 400 elementos × 480 propiedades; los valores de más de 200 caracteres, como la textura `--wood`, se guardan como largo+hash). Es la prueba más fuerte de que un cambio de CSS fue estructural.
+
+## Máscara de ruido (`baseline_9b30537/noise_mask.json`)
+Hay propiedades que varían entre corridas del **mismo** código por animaciones infinitas o retardos aleatorios (`rotate` de brazos y tambor, `translate`, `transition-delay`, hojas de `interacciones`). La máscara se construyó comparando 3 corridas del commit original entre sí (`compare.py A B --write-mask`). Se usa con `--mask`. Límite: dentro de esas entradas una regresión real quedaría oculta; por eso las etapas de CSS se validan además con `verify_css_extraction.py`.
 
 ## Qué se compara
 - JSON: exacto, salvo `rect` de elementos animados (±6 px).
-- Capturas: diferencia media por canal ≤ 0,5 en la puerta y el admin (estáticos) y ≤ 6 en el mundo (peces, sol y hojas dependen del reloj).
+- Capturas: diferencia media por canal ≤ 0,5 en la puerta y el admin (estáticos) y ≤ 6 en las capturas `mundo_*` y `dyn_*` (peces, sol, hojas y balas dependen del reloj).
 - Pedidos a Supabase: conjunto único de pedidos + lista ordenada de mutaciones (POST/PATCH/DELETE).
+
+## Verificación estructural de la etapa 1
+`python3 tests/verify_css_extraction.py`: el CSS original == `css/estilos-1.css` + `<style>` inline + `css/estilos-2.css` (byte a byte, mismo orden) y el resto de `index.html` es idéntico al original.
+
+## Lecciones de diseño de las pruebas [HECHO]
+- Las capturas y volcados tomados a un tiempo fijo después de un evento compiten con timers de la página (balas del tambor cada 550 ms, carga de `world.js`). Se resolvió esperando una condición lógica y volcando en la misma tarea JS (`snap_atomic`) y reteniendo `world.js` donde corresponde.
+- Los scripts del repack (`herramientas_de_prueba/`) dependen del reloj: varían entre corridas del original; no sirven como prueba concluyente de equivalencia.
 
 ## Validación de las propias pruebas [HECHO]
 - Dos corridas completas sobre el commit original dan **IGUALES** (diferencias de captura del mundo 0,1–0,3).

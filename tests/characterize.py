@@ -111,11 +111,16 @@ COLLECT = """([sels,props,globs])=>{
   cards:document.querySelectorAll('#g .card').length,
   hash:location.hash,listeners:window.__C.listeners,intervals:[...window.__C.intervals].sort((a,b)=>a-b)}}"""
 
+FULL = """()=>{const out={};const SKIP=['SCRIPT','STYLE','LINK','META','TITLE'];
+ const walk=(e,p)=>{const c=getComputedStyle(e),o={};for(let i=0;i<c.length;i++){const k=c[i];let v=c.getPropertyValue(k);if(v.length>200){let h=2166136261;for(let j=0;j<v.length;j++){h^=v.charCodeAt(j);h=Math.imul(h,16777619)>>>0}v='<largo '+v.length+' hash '+h.toString(16)+'>'}o[k]=v}out[p]=o;
+  const n={};for(const ch of e.children){if(SKIP.includes(ch.tagName))continue;const t=ch.tagName.toLowerCase();n[t]=(n[t]||0)+1;walk(ch,p+'>'+t+(ch.id?'#'+ch.id:'['+n[t]+']'))}};
+ walk(document.documentElement,'html');return out}"""
+
 class Run:
     def __init__(self, pw, exe, site, out, seed):
         self.pw, self.site, self.out, self.seed = pw, site, out, seed
         self.browser = pw.chromium.launch(executable_path=exe, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--autoplay-policy=no-user-gesture-required'])
-    def page(self, vp, offline_world=False, cores=8):
+    def page(self, vp, offline_world=False, cores=8, hold_world=False):
         ctx = self.browser.new_context(viewport={'width': vp[0], 'height': vp[1]}, service_workers='block')
         ctx.add_init_script(INIT.replace('%SEED%', str(self.seed)).replace('%CORES%', str(cores)))
         pg = ctx.new_page(); pg.errors = []; mock = Mock(); pg.mock = mock; pg.ctx = ctx
@@ -125,9 +130,29 @@ class Run:
         pg.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, body='', content_type='text/css'))
         pg.route('**/fonts.gstatic.com/**', lambda r: r.abort())
         if offline_world: pg.route('**/world.js*', lambda r: r.abort())
+        if hold_world: pg.route('**/world.js*', lambda r: None)  # el pedido queda pendiente: el estado «tiro» no compite con la carga
         return pg
     def shot(self, pg, name):
         pg.screenshot(path=str(self.out / f'{name}.png'), animations='disabled', caret='hide')
+    def full(self, pg, label):
+        import gzip
+        data = pg.evaluate(FULL)
+        with gzip.open(self.out / f'fullstyles_{label}.json.gz', 'wt', encoding='utf-8') as fh:
+            json.dump(data, fh, sort_keys=True, ensure_ascii=False)
+    def snap_atomic(self, pg, cond, label):
+        # espera a que `cond` (JS) sea verdadera y vuelca COLLECT + FULL en la MISMA tarea: sin carreras con timers de la página
+        import gzip
+        js = "async ([cond,args])=>{const t0=performance.now();while(!(0,eval)(cond)){if(performance.now()-t0>30000)throw new Error('condición no alcanzada: '+cond);await new Promise(r=>setTimeout(r,3))}" \
+             "const c=" + COLLECT + ";const f=" + FULL + ";return [c(args),f()]}"
+        d, full = pg.evaluate(js, [cond, [STYLE_SEL, STYLE_PROP, GLOBS['globales_nivel_superior'] + GLOBS['extra_ventana']]])
+        with gzip.open(self.out / f'fullstyles_{label}.json.gz', 'wt', encoding='utf-8') as fh: json.dump(full, fh, sort_keys=True, ensure_ascii=False)
+        self._finish(pg, d); return d
+    def _finish(self, pg, d):
+        d['errors'] = list(pg.errors)
+        log = pg.mock.log
+        d['supabase_unicos'] = sorted({json.dumps(x, sort_keys=True, ensure_ascii=False) for x in log})
+        LECTURAS = ('/rpc/random_images', '/rpc/voting_images')
+        d['supabase_mutaciones'] = [x for x in log if x['m'] in ('POST', 'PATCH', 'PUT', 'DELETE') and not any(l in x['u'] for l in LECTURAS) and '/auth/' not in x['u']]
     def snap(self, pg):
         d = pg.evaluate(COLLECT, [STYLE_SEL, STYLE_PROP, GLOBS['globales_nivel_superior'] + GLOBS['extra_ventana']])
         d['errors'] = list(pg.errors)
@@ -150,8 +175,9 @@ def settle(pg, max_s=15):
 
 def door_ready(pg): pg.wait_for_selector('#shot.listo', timeout=30000); pg.wait_for_timeout(800)
 
-def survive(pg, hit=False):
+def survive(pg, hit=False, R=None, label=None):
     pg.click('#shot'); pg.wait_for_timeout(1500)
+    if R and label: R.full(pg, label)   # estado de la puerta con gato y brazos
     pg.evaluate(f"window.__RQ.push({0.01 if hit else 0.9})")
     pg.click('#cat', force=True)
 
@@ -159,22 +185,36 @@ def sc_puerta(R):
     res = {}
     for name, vp in VIEWPORTS.items():
         pg = R.page(vp); pg.goto(R.site.url); door_ready(pg)
-        R.shot(pg, f'puerta_{name}'); res[name] = R.snap(pg); pg.ctx.close()
+        R.shot(pg, f'puerta_{name}'); res[name] = R.snap(pg); R.full(pg, f'puerta_{name}'); pg.ctx.close()
+    return res
+
+def sc_puerta_gato(R):
+    # gato y brazos (antes del tiro) y tambor girando (durante el tiro), en los 3 tamaños
+    res = {}
+    for name, vp in VIEWPORTS.items():
+        pg = R.page(vp, hold_world=True); pg.goto(R.site.url); door_ready(pg)
+        pg.click('#shot'); pg.wait_for_timeout(2500)
+        R.shot(pg, f'puerta_gato_{name}'); res[name + '_gato'] = R.snap(pg); R.full(pg, f'puerta_gato_{name}')
+        pg.evaluate("window.__RQ.push(0.9)"); pg.click('#cat', force=True)
+        # estado lógico fijo: tambor con exactamente 4 hijos directos (las balas se cargan de a una cada 550 ms)
+        res[name + '_tiro'] = R.snap_atomic(pg, "document.querySelectorAll('#rg>g').length===4", f'puerta_tiro_{name}')
+        R.shot(pg, f'dyn_puerta_tiro_{name}')  # la captura llega después: es dinámica (tolerancia del mundo)
+        pg.ctx.close()
     return res
 
 def sc_entrada_ok(R, keep=False):
     pg = R.page(VIEWPORTS['escritorio']); pg.goto(R.site.url); door_ready(pg)
-    survive(pg)
+    survive(pg, R=R, label='puerta_con_gato')
     pg.wait_for_function("!document.documentElement.classList.contains('lock')", timeout=90000)
     pg.wait_for_timeout(3000); R.shot(pg, 'mundo_escritorio')
-    res = R.snap(pg)
+    res = R.snap(pg); R.full(pg, 'mundo')
     if keep: return res, pg
     pg.ctx.close(); return res
 
 def sc_muerte(R):
     pg = R.page(VIEWPORTS['escritorio']); pg.goto(R.site.url); door_ready(pg)
     survive(pg, hit=True); pg.wait_for_selector('#unban', state='attached', timeout=30000); pg.wait_for_timeout(2000)
-    res = {'tras_disparo': R.snap(pg)}
+    res = {'tras_disparo': R.snap(pg)}; R.full(pg, 'muerte')
     mark = len(R.site.static)
     pg.reload(); pg.wait_for_selector('#unban', state='attached', timeout=30000); pg.wait_for_timeout(2000)
     res['unban_visible_tras_recarga'] = pg.evaluate("(()=>{const r=document.querySelector('#unban').getBoundingClientRect();return r.width>0&&r.height>0})()")
@@ -185,7 +225,7 @@ def sc_muerte(R):
 def sc_sin_conexion(R):
     pg = R.page(VIEWPORTS['escritorio'], offline_world=True); pg.goto(R.site.url); door_ready(pg)
     survive(pg); pg.wait_for_selector('#rl', timeout=90000)
-    res = R.snap(pg); R.shot(pg, 'sin_conexion'); pg.ctx.close(); return res
+    res = R.snap(pg); R.full(pg, 'sin_conexion'); R.shot(pg, 'sin_conexion'); pg.ctx.close(); return res
 
 def sc_interacciones(R):
     res, pg = sc_entrada_ok(R, keep=True)
@@ -213,14 +253,15 @@ def sc_interacciones(R):
         out['tras_ventilador'] = pg.evaluate("({blown:(0,eval)('blown'),busy:(0,eval)('busy')})")
     except Exception as e: out['tras_ventilador'] = 'sin ventilador clickeable: ' + str(e)[:80]
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(1500); out['final_estable'] = settle(pg)
-    out['final'] = R.snap(pg); pg.ctx.close(); return out
+    out['final'] = R.snap(pg); R.full(pg, 'interacciones_final'); pg.ctx.close(); return out
 
 def sc_admin(R):
     pg = R.page(VIEWPORTS['escritorio']); pg.goto(R.site.url + '#admin'); pg.wait_for_timeout(1200)
     out = {'login_visible': pg.is_visible('#adm #login'), 'adm_abierto': pg.evaluate("document.querySelector('#adm').classList.contains('open')")}
-    pg.fill('#adm #em', 'a@b.c'); pg.fill('#adm #pw', 'x'); pg.click('#adm #lf button')
+    R.full(pg, 'admin_login'); pg.fill('#adm #em', 'a@b.c'); pg.fill('#adm #pw', 'x'); pg.click('#adm #lf button')
     pg.wait_for_selector('#adm .pend', timeout=10000)
     out['peticion'] = pg.inner_text('#adm .pend p'); R.shot(pg, 'admin')
+    R.full(pg, 'admin_pendientes')
     pg.click('#adm .tab[data-t=man]'); pg.wait_for_timeout(300)
     pg.click('#adm #mini'); pg.wait_for_timeout(6000)
     out['estado_mini'] = pg.evaluate("document.querySelector('#adm #mini').textContent")
@@ -233,9 +274,9 @@ def sc_entrada_calidad_baja(R):
     survive(pg)
     pg.wait_for_function("!document.documentElement.classList.contains('lock')", timeout=90000)
     pg.wait_for_timeout(3000); R.shot(pg, 'mundo_calidad_baja')
-    res = R.snap(pg); pg.ctx.close(); return res
+    res = R.snap(pg); R.full(pg, 'mundo_calidad_baja'); pg.ctx.close(); return res
 
-SCEN = {'puerta': sc_puerta, 'entrada_ok': sc_entrada_ok, 'entrada_calidad_baja': sc_entrada_calidad_baja, 'muerte': sc_muerte, 'sin_conexion': sc_sin_conexion, 'interacciones': sc_interacciones, 'admin': sc_admin}
+SCEN = {'puerta': sc_puerta, 'puerta_gato': sc_puerta_gato, 'entrada_ok': sc_entrada_ok, 'entrada_calidad_baja': sc_entrada_calidad_baja, 'muerte': sc_muerte, 'sin_conexion': sc_sin_conexion, 'interacciones': sc_interacciones, 'admin': sc_admin}
 
 def main():
     ap = argparse.ArgumentParser()
