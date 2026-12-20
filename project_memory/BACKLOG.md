@@ -5,7 +5,7 @@ Nada de esto se aplica sin aprobación. Severidad: A alta / M media / B baja.
 ## Hechos verificados (problemas reales)
 | id | sev | hallazgo | evidencia |
 |---|---|---|---|
-| B1 | M | URL y publishable key de Supabase duplicadas | index.html:519, world.js:248 |
+| B1 | M | ~~URL y publishable key de Supabase duplicadas~~ **Resuelto en etapa 2** (config.js) | index.html:519, world.js:248 (9b30537) |
 | B2 | M | Un único espacio global: 5 scripts + world.js comparten nombres; acoplamiento oculto world.js→index.html | análisis 06 + README §6 |
 | B3 | B | Bloque WebGL (inicialización de shader) duplicado | world.js:49–51 ≡ 181–183 (verificado: líneas idénticas) |
 | B4 | M | La lente copia el HTML de la galería (`cg.innerHTML=$('#g').innerHTML` + MutationObserver) → imágenes duplicadas en DOM | world.js:105 |
@@ -13,7 +13,7 @@ Nada de esto se aplica sin aprobación. Severidad: A alta / M media / B baja.
 | B6 | B | Con `SNIPER_ON=false` siguen activos: `setInterval` 200 ms (world.js:391) y `pointermove` global (world.js:378); ~9,6 KB de código inactivo (l.375–499) | verificado |
 | B7 | B | `setInterval(showCps,100)` siempre activo | world.js:355 |
 | B8 | B | Dos handlers `pointerdown` en `#cat` | index.html:303 y 515 |
-| B9 | B | `WORLD_V` manual (cache-buster); index.html sin versión; desde la etapa 1 los CSS llevan `?v=1` también manual | index.html:413 (9b30537) |
+| B9 | B | `WORLD_V` manual (cache-buster); index.html sin versión; desde la etapa 1 los CSS llevan `?v=1` y desde la etapa 2 `WORLD_V` vive en `config.js` (`config.js?v=1`): tres números manuales de cache (ver D11) | index.html:413 (9b30537) |
 | B10 | B | 7 recursos sin referencia textual: boton-gatillo, boton-rojo-2, boton-rojo-3, marco-cromo-2, galeria/f2490400.png (2,7 MB), gatillo_1.png, ojo_seguir.gif. NO borrar sin verificar (pueden ser históricos del dueño) | inventario |
 | B11 | M | Imágenes muy pesadas: cielo_base_1.webp 1,7 MB, linea_arboles_tras_medio_2.webp 1,8 MB, mugre_accesorio.webp 2,5 MB; capas completas ≫ capas `-s` | inventario |
 | B12 | M | Sin pruebas automáticas ni CI. **Parcialmente resuelto**: `tests/` (etapa 0). Sigue sin CI | README §11 |
