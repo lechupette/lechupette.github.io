@@ -3,7 +3,7 @@
 
 1. Reversibilidad: reconstruyendo index.html y world.js a partir de los archivos NUEVOS (invirtiendo las únicas sustituciones documentadas)
    se obtiene EXACTAMENTE el texto de la etapa 2 (STAGE2). verify_config_extraction.py continúa la cadena hasta la etapa 1 (c43d8e8).
-2. Archivos y orden de carga: js/ contiene exactamente los 21 archivos del manifiesto; config.js los lista en orden de ejecución; world.js ya no existe;
+2. Archivos y orden de carga: js/ contiene exactamente los 21 archivos del manifiesto; config.js los lista en orden de ejecución; world.js se conserva como archivo de COMPATIBILIDAD congelado (byte a byte == 9b30537, D19) y el código nuevo no lo pide;
    script1 y script2 siguen inline en <head>, config.js se carga antes del arranque; el único script inline del <body> es el arranque de la puerta
    (al final); no queda código duplicado inline.
 3. Cargador: la copia de enter.js y la de index.html son idénticas; los grupos [5,1,3] coinciden con los 3 scripts originales.
@@ -36,7 +36,11 @@ check('la concatenación de js/world/*.js en orden de carga es EXACTAMENTE world
 # ---------- 2) archivos y orden de carga ----------
 found = sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'js').rglob('*') if p.is_file())
 check('js/ contiene exactamente los 21 archivos del manifiesto (ni más ni menos)', found == sorted(S.WORLD_PATHS + S.DOOR_PATHS) and len(found) == 21)
-check('world.js ya no existe', not (ROOT / 'world.js').exists())
+# D19 (cambia la especificación anterior «world.js ya no existe», que dejaba sin servicio a los index.html viejos en caché/pestañas abiertas):
+check('world.js es el archivo de COMPATIBILIDAD congelado: byte a byte idéntico a 9b30537 (D19), para los index.html anteriores a la etapa 3', (ROOT / 'world.js').exists() and rd('world.js') == S.git_show('world.js', S.ORIGINAL))
+_pat = re.compile('[' + chr(39) + chr(34) + chr(96) + '/]world\\.js|world\\.js\\?')
+_req = [p for p in ['index.html', 'config.js'] + sorted(str(x.relative_to(ROOT)) for x in (ROOT / 'js').rglob('*.js')) if _pat.search(rd(p))]
+check('el código nuevo NO pide world.js (solo lo piden las páginas viejas): ni index.html, ni config.js, ni js/**' + (f' -> {_req}' if _req else ''), not _req)
 cfg = json.loads(subprocess.run(['node', '-e', "global.window={};require('vm').runInThisContext(require('fs').readFileSync('config.js','utf8'));"
     "const c=window.PARALLAX_CONFIG;const fz=o=>Object.isFrozen(o)&&Object.values(o).every(v=>typeof v!=='object'||v===null||fz(v));"
     "console.log(JSON.stringify({c,frozen:fz(c)}))"], cwd=ROOT, capture_output=True, check=True).stdout)
