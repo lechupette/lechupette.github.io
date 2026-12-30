@@ -20,7 +20,9 @@
 6. Contra la referencia PUBLICADA, el original corrido en este entorno ya da 3 diferencias (`img[19..21]`, `img[14]` de calidad baja, `rotate`): el entorno no reproduce la referencia publicada; por eso se usó referencia local.
 
 ## No verificado / límites [HECHO]
-Safari y Firefox (en especial `ErrorEvent.filename` y el orden de eventos de error), GPU, rendimiento y latencia reales (solo se contaron pedidos: +20), los dos `DELETE` de Storage del admin, una política CSP futura sin `unsafe-inline` (el cargador inserta scripts inline), el despliegue real con caché, y la ventana de caché al borrar `world.js` (D18). La verificación sobre un clon limpio de lo publicado en la rama se registra en PROGRESS al terminar.
+Safari y Firefox (en especial `ErrorEvent.filename` y el orden de eventos de error), GPU, rendimiento y latencia reales (solo se contaron pedidos: +20), los dos `DELETE` de Storage del admin, una política CSP futura sin `unsafe-inline` (el cargador inserta scripts inline), el despliegue real con caché, y la ventana de caché al borrar `world.js` (D18). 
+## Verificación final sobre un CLON LIMPIO de lo publicado [HECHO, ejecutado]
+Clon de `reorganizacion` @ dab6881 (21 archivos en `js/`, sin `world.js`): `verify_css_extraction`, `verify_config_extraction` y `verify_stage3_split` → ESTRUCTURAL; `check_config_values` → sin diferencias; suite completa (dos tandas) vs las 3 corridas locales del original con la máscara local → **IGUALES** ×3 (en esa corrida `#cat` no cruzó el borde de la animación); `check_stage3_loading` → 37/37 + 44/44 + 1/1 aserciones OK (los 15 escenarios). Remotos tras el push: `main` y backup = 9b30537; `reorganizacion` = dab6881. La diferencia 4 (gato) sigue siendo una variación de captura **no reproducida en el original** (aparece en 1 de 6 corridas del candidato).
 
 ## Efectos a decidir [PROPUESTA]
 D18 (publicación), y unificar las dos copias del cargador cuando haya módulos (etapa 6).

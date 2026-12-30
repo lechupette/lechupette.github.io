@@ -14,7 +14,7 @@ Autorizaciones vigentes del dueño: etapas 0, 1 y 2 aprobadas; **etapa 3 aprobad
 | 4–10 | ⏳ ver PLAN_REORGANIZACION.md; la etapa 4 requiere aprobación | | |
 
 ## Siguiente paso
-Presentar al dueño los resultados de la etapa 3 (SESSIONS/2026-12-30_etapa3_particion.md) y **esperar su aprobación**. **No avanzar a la etapa 4.** Abiertos antes de darla por cerrada: (1) la única diferencia residual de la suite (`#cat` transform en `puerta_con_gato`: `none` vs matriz identidad; explicada por captura en el borde de una animación escalonada, **no reproducida en el original**; ver la sesión); (2) decisiones D14–D16 y D18 (publicación) a confirmar por el dueño; (3) verificación final sobre un clon limpio de lo publicado en la rama.
+Presentar al dueño los resultados de la etapa 3 (SESSIONS/2026-12-30_etapa3_particion.md) y **esperar su aprobación**. **No avanzar a la etapa 4.** Abiertos antes de darla por cerrada: (1) la única diferencia residual de la suite (`#cat` transform en `puerta_con_gato`: `none` vs matriz identidad; explicada por captura en el borde de una animación escalonada, **no reproducida en el original**; ver la sesión); (2) decisiones D14–D16 y D18 (publicación) a confirmar por el dueño; (3) ya hecho: verificación final sobre un clon limpio de lo publicado (dab6881): 3 `verify_*` ESTRUCTURAL, suite IGUALES ×3, `check_stage3_loading` 82/82.
 
 ## Cómo validar una etapa (receta)
 1. `python3 tests/characterize.py --root <repo> --out /tmp/cand` (dos tandas por el límite de 300 s: `--only puerta,puerta_gato,entrada_ok,entrada_calidad_baja,muerte` y `--only sin_conexion,interacciones,admin`).
