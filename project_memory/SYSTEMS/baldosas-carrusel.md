@@ -6,3 +6,4 @@
 - **Lo usan:** —
 - **Estado compartido:** locales (IIFE); `window.__CARTEST` opcional (l.599)
 - **Riesgos / notas al separar:** IIFE bastante aislada: buen primer candidato a módulo. `createImageBitmap`.
+- **Archivos tras la etapa 3 [HECHO]:** `js/world/tiles.js`. Las líneas de «Ubicación» son las de 9b30537; ver el mapa en ARCHITECTURE.md.

@@ -6,3 +6,4 @@
 - **Lo usan:** world.js (`enter()` lo crea), admin (`enter` se reutiliza al loguear; index.html script5)
 - **Estado compartido:** `rot`, `cyl`, `AC`, `DISP`, `blocked`, `WORLD_V`
 - **Riesgos / notas al separar:** Girar con Web Animations en el compositor (index.html:~416–421); si se pierde no se carga world.js. Al separar: `enter()` es el único punto de unión puerta→mundo y también lo llama el admin.
+- **Archivos tras la etapa 3 [HECHO]:** `js/door/roulette.js`, `js/door/enter.js` (`blocked`, `dead()`, `WORLD_V`, `enter()` y el cargador del mundo), `js/door/angry-cat.js`. Las líneas de «Ubicación» son las de 9b30537; ver el mapa en ARCHITECTURE.md.

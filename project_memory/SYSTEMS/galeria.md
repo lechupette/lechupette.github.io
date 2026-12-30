@@ -6,3 +6,4 @@
 - **Lo usan:** lente (sync), visor, baldosas, votación
 - **Estado compartido:** `loading`, `SB`, `KEY`, `H`, `GU`, `TU`
 - **Riesgos / notas al separar:** Usa atributos `onload`/`onerror` inline en una plantilla (world.js:255): al pasar a módulos esos handlers necesitan alcance global o delegación.
+- **Archivos tras la etapa 3 [HECHO]:** `js/world/gallery.js` (+ `show()` y su llamada en `js/world/requests-voting.js`). Las líneas de «Ubicación» son las de 9b30537; ver el mapa en ARCHITECTURE.md.

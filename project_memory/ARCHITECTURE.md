@@ -7,15 +7,47 @@
 | CSS | **etapa 1:** `css/estilos-1.css` + `<style>` inline (solo `#lensin`) + `css/estilos-2.css`; en 9b30537 era index.html:5–196 | 14.896 bytes | CSS único de todo el sitio (puerta, mundo, admin con prefijo `#adm`), entrelazado: no reordenar |
 | script1 | 196 | 118 | `lock`/`veil` en `<html>` salvo `#admin`; `scrollRestoration='manual'` |
 | script2 | 196–207 | 1119 | `window.__Q` calidad adaptativa 0/1/2 (`localStorage.q`), sonda de FPS a los 4 s |
-| script3 | 269–453 | 17416 | audio, ruleta, shader marco cromado, `LISTA` (compuerta de carga), brazos, `enter()` |
-| script4 | 471–499 | 2904 | textura de madera → CSS `--wood`/`--veta` |
-| script5 | 500–619 | 11330 | `angryCat`, `startAdmin()` (panel admin), `route()` por hash |
-| world.js | 1–602 | 48672 | todo el mundo (ver SYSTEMS/) |
+| script3 | 269–453 (**etapa 3:** `js/core/audio.js` + `js/door/{roulette,chrome-frame,arms,enter}.js`) | 17416 | audio, ruleta, shader marco cromado, `LISTA` (compuerta de carga), brazos, `enter()` |
+| script4 | 471–499 (**etapa 3:** `js/core/wood.js`) | 2904 | textura de madera → CSS `--wood`/`--veta` |
+| script5 | 500–619 (**etapa 3:** `js/door/angry-cat.js`, `js/admin/{admin,route}.js`) | 11330 | `angryCat`, `startAdmin()` (panel admin), `route()` por hash |
+| world.js | 1–602 | 48672 | todo el mundo (ver SYSTEMS/). **Etapa 3: partido en `js/world/*.js` (ver mapa abajo)** |
 
 Todos son scripts clásicos (no módulos): los `const/let/function` de nivel superior comparten el ámbito global. Ningún nombre de nivel superior está declarado en dos unidades.
 
-## Orden de arranque [HECHO]
+## Orden de arranque [HECHO] (en 9b30537; **desde la etapa 3 ver el orden de arranque de «Etapa 3: mapa de archivos»**)
 head (fuentes, CSS) → script1 → script2 (`__Q`) → `config.js` (etapa 2) → marcado de la puerta → script3 (ruleta; `LISTA` espera fuentes, botón, marco, gato y brazos) → script4 → script5 (admin/route). Al sobrevivir, `enter()` (index.html:414) crea `<script src="world.js?v=WORLD_V">` (index.html:428; `WORLD_V` manual, l.413). Si el visitante pierde, `world.js` no se carga.
+
+## Etapa 3: mapa de archivos [HECHO] (commit 6cddae2)
+`world.js` y los scripts 3/4/5 de `index.html` ya no existen como tales: son 21 archivos clásicos cuyo texto concatenado, en este orden, reproduce el original (salvo las 2 sustituciones de `enter()`, D14). Líneas = numeración de `world.js` (igual en 9b30537) y de `index.html` en 7e60014 (en 9b30537 sumar 190 después de la línea 196). Línea en el archivo = línea original − inicio + 1 (el primer archivo de script3 y de script5 empieza con el salto de línea que seguía a `<script>`).
+
+| archivo | contiene (líneas originales) | bytes | carga |
+|---|---|---|---|
+| `js/world/layers.js` | world.js:1–24 | 2097 | mundo |
+| `js/world/sun.js` | world.js:25–79 | 3467 | mundo |
+| `js/world/lens.js` | world.js:80–193 | 6956 | mundo |
+| `js/world/fish.js` | world.js:194–208 | 1534 | mundo |
+| `js/world/parallax.js` | world.js:209–246 | 3009 | mundo |
+| `js/world/gallery.js` | world.js:247–257 | 1061 | mundo |
+| `js/world/requests-voting.js` | world.js:258–316 | 4785 | mundo |
+| `js/world/viewer.js` | world.js:317–330 | 1158 | mundo |
+| `js/world/leaves-fan.js` | world.js:331–357 | 2289 | mundo |
+| `js/world/clear-scene.js` | world.js:358–366 | 498 | mundo |
+| `js/world/sniper.js` | world.js:367–499 | 10509 | mundo |
+| `js/world/tiles.js` | world.js:500–601 | 11410 | mundo |
+| `js/core/audio.js` | index.html:80–98 (7e60014) | 3028 | puerta · script3 |
+| `js/door/roulette.js` | index.html:99–113 (7e60014) | 1228 | puerta · script3 |
+| `js/door/chrome-frame.js` | index.html:114–150 (7e60014) | 2720 | puerta · script3 |
+| `js/door/arms.js` | index.html:151–217 (7e60014) | 6746 | puerta · script3 |
+| `js/door/enter.js` | index.html:218–262 (7e60014) | 4563 | puerta · script3 |
+| `js/core/wood.js` | index.html:281–308 (7e60014) | 2909 | puerta · script4 |
+| `js/door/angry-cat.js` | index.html:311–326 (7e60014) | 2252 | puerta · script5 |
+| `js/admin/admin.js` | index.html:327–425 (7e60014) | 8854 | puerta · script5 |
+| `js/admin/route.js` | index.html:426–428 (7e60014) | 250 | puerta · script5 |
+
+- **Orden de arranque (etapa 3):** head → script1 → script2 (`__Q`) → `config.js?v=2` → marcado de la puerta (+ `#adm`) → **arranque inline al final del `<body>`**: descarga los 9 archivos de la puerta en paralelo y ejecuta script3 → script4 → script5 (cada uno = sus archivos concatenados) → al sobrevivir, `enter()` descarga los 12 del mundo y los ejecuta de a uno en una sola tarea (estricto). Detalle y por qué: DECISIONS D14–D15.
+- Los `?v=` de los 21 archivos salen de `PARALLAX_CONFIG.worldV`. Lista de archivos y orden: `PARALLAX_CONFIG.rutas.puerta` / `.mundo`.
+- Referencias hacia adelante entre unidades (todas en manejadores): lens→`toggleScene`, requests-voting→`openLb`/`closeLb`/`toggleScene`, `pull`→`enter` (misma unidad de la puerta).
+- **Sigue siendo un único espacio global** (clásicos): ningún nombre de nivel superior está declarado en dos unidades (verificado por `verify_stage3_split.py`).
 
 ## Acoplamientos entre unidades [HECHO, verificado]
 - world.js usa globales de index.html: `$`, `R`, `P`, `AC`, `audio`, `burst`, `fanSnd`, `__Q` (y `__CARTEST` opcional). No puede correr sin la puerta.

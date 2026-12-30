@@ -6,3 +6,4 @@
 - **Lo usan:** TODO world.js y parte de index.html
 - **Estado compartido:** `window.__Q` (.t, .z, .S…)
 - **Riesgos / notas al separar:** Debe seguir definido antes de cualquier otro script (hoy inline en head).
+- **Archivos tras la etapa 3 [HECHO]:** script2 inline en `<head>` de `index.html` (sin cambios en la etapa 3). Las líneas de «Ubicación» son las de 9b30537; ver el mapa en ARCHITECTURE.md.

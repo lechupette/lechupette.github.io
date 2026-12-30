@@ -6,3 +6,4 @@
 - **Lo usan:** CSS (marcos de madera)
 - **Estado compartido:** propiedades CSS
 - **Riesgos / notas al separar:** Debe ejecutarse antes del primer pintado de los marcos.
+- **Archivos tras la etapa 3 [HECHO]:** `js/core/wood.js`. Las líneas de «Ubicación» son las de 9b30537; ver el mapa en ARCHITECTURE.md.

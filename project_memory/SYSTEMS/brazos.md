@@ -6,3 +6,4 @@
 - **Lo usan:** puerta
 - **Estado compartido:** `busy` (local, l.352)
 - **Riesgos / notas al separar:** Layout con `lvh`/orientación; muy sensible a cambios de CSS. Probar vertical y horizontal.
+- **Archivos tras la etapa 3 [HECHO]:** `js/door/arms.js` (`LISTA` + brazos). Las líneas de «Ubicación» son las de 9b30537; ver el mapa en ARCHITECTURE.md.
