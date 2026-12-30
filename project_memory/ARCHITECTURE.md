@@ -10,7 +10,7 @@
 | script3 | 269–453 (**etapa 3:** `js/core/audio.js` + `js/door/{roulette,chrome-frame,arms,enter}.js`) | 17416 | audio, ruleta, shader marco cromado, `LISTA` (compuerta de carga), brazos, `enter()` |
 | script4 | 471–499 (**etapa 3:** `js/core/wood.js`) | 2904 | textura de madera → CSS `--wood`/`--veta` |
 | script5 | 500–619 (**etapa 3:** `js/door/angry-cat.js`, `js/admin/{admin,route}.js`) | 11330 | `angryCat`, `startAdmin()` (panel admin), `route()` por hash |
-| world.js | 1–602 | 48672 | todo el mundo (ver SYSTEMS/). **Etapa 3: partido en `js/world/*.js` (ver mapa abajo)** |
+| world.js | 1–602 | 48672 | todo el mundo (ver SYSTEMS/). **Etapa 3: partido en `js/world/*.js` (ver mapa abajo); el archivo `world.js` se conserva CONGELADO (idéntico a 9b30537) solo para `index.html` viejos, D19** |
 
 Todos son scripts clásicos (no módulos): los `const/let/function` de nivel superior comparten el ámbito global. Ningún nombre de nivel superior está declarado en dos unidades.
 
@@ -48,6 +48,13 @@ head (fuentes, CSS) → script1 → script2 (`__Q`) → `config.js` (etapa 2) �
 - Los `?v=` de los 21 archivos salen de `PARALLAX_CONFIG.worldV`. Lista de archivos y orden: `PARALLAX_CONFIG.rutas.puerta` / `.mundo`.
 - Referencias hacia adelante entre unidades (todas en manejadores): lens→`toggleScene`, requests-voting→`openLb`/`closeLb`/`toggleScene`, `pull`→`enter` (misma unidad de la puerta).
 - **Sigue siendo un único espacio global** (clásicos): ningún nombre de nivel superior está declarado en dos unidades (verificado por `verify_stage3_split.py`).
+
+## Convivencia de versiones (D19) [HECHO]
+| quién | pide | lo sirve |
+|---|---|---|
+| `index.html` viejo (9b30537; caché o pestaña abierta) | `world.js?v=1797634580` (todo lo demás inline) | `world.js` congelado = el de 9b30537 → mismo comportamiento que antes |
+| `index.html` nuevo (etapa 3) | `config.js?v=2`, `js/**?v=<worldV>` | archivos de la etapa 3; **nunca** `world.js` |
+Las dos generaciones no comparten archivos ni código; comparten el backend y `localStorage` (claves sin cambios, verificado el baneo en ambos sentidos). El `?v=` no protege a una página vieja (D20).
 
 ## Acoplamientos entre unidades [HECHO, verificado]
 - world.js usa globales de index.html: `$`, `R`, `P`, `AC`, `audio`, `burst`, `fanSnd`, `__Q` (y `__CARTEST` opcional). No puede correr sin la puerta.

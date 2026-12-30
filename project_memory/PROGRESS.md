@@ -3,18 +3,18 @@
 **Retomar:** cuando el dueño diga «continuá», leer este archivo, el último SESSIONS/ y `git log` de la rama `reorganizacion`, y seguir por «Siguiente paso». Actualizar este archivo al terminar cada paso.
 
 Rama de trabajo: `reorganizacion` (nunca `main`). Backup intocable: `Parallax_BACKUP_PRE_REORGANIZATION` @ 9b30537.
-Autorizaciones vigentes del dueño: etapas 0, 1 y 2 aprobadas; **etapa 3 aprobada con condiciones (2026-12-30) e implementada, con resultados pendientes de su aprobación**. **Cada etapa nueva requiere aprobación explícita** (la etapa 4 aún no). El token de GitHub puede permanecer en el chat: revocarlo al terminar.
+Autorizaciones vigentes del dueño: etapas 0, 1, 2 y **3 aprobadas** (la 3 el 2026-12-30, con la corrección de compatibilidad D19 pedida después); **cada etapa nueva requiere aprobación explícita (la 4 aún no)**. El token de GitHub puede permanecer en el chat: revocarlo al terminar.
 
 | etapa | estado | commit | validación |
 |---|---|---|---|
 | 0 red de pruebas | ✅ | 067c614, reforzada en 871820d | 3 corridas del original comparadas entre sí; control negativo |
 | 1 extraer CSS | ✅ | c43d8e8 | CSS idéntico byte a byte; 39/39 IGUALES vs referencia |
 | 2 `config.js` único | ✅ | 115bd4f (+34610da pruebas) | 22 comprobaciones estáticas (reversibilidad byte a byte) + valores en ejecución idénticos + 39/39 IGUALES vs referencia |
-| 3 partir en archivos clásicos | 🟡 implementada y verificada; **pendiente de aprobación de resultados** | 6cddae2 (código), 01a9544 (pruebas), memoria en el commit siguiente | reversibilidad byte a byte (verify_stage3_split) + carga atómica y controles de la puerta ejecutados (check_stage3_loading) + suite vs referencia LOCAL del original: 1 diferencia residual explicada (ver SESSIONS/2026-12-30) |
+| 3 partir en archivos clásicos | ✅ aprobada 2026-12-30 + corrección de compatibilidad con caché antigua (D19) | 6cddae2, 01a9544, dab6881, d54a71a; compat: ver CHANGELOG | reversibilidad byte a byte, carga atómica y puerta (82/82), compat con índice viejo (13/13), suite vs referencia local del original (ver SESSIONS/2026-12-30*) |
 | 4–10 | ⏳ ver PLAN_REORGANIZACION.md; la etapa 4 requiere aprobación | | |
 
 ## Siguiente paso
-Presentar al dueño los resultados de la etapa 3 (SESSIONS/2026-12-30_etapa3_particion.md) y **esperar su aprobación**. **No avanzar a la etapa 4.** Abiertos antes de darla por cerrada: (1) la única diferencia residual de la suite (`#cat` transform en `puerta_con_gato`: `none` vs matriz identidad; explicada por captura en el borde de una animación escalonada, **no reproducida en el original**; ver la sesión); (2) decisiones D14–D16 y D18 (publicación) a confirmar por el dueño; (3) ya hecho: verificación final sobre un clon limpio de lo publicado (dab6881): 3 `verify_*` ESTRUCTURAL, suite IGUALES ×3, `check_stage3_loading` 82/82.
+Esperar la aprobación explícita del dueño para la **etapa 4** (no comenzada). Antes, el dueño decide cuándo publicar la etapa 3 en `main` (D19 ya evita el error con caché antigua; `world.js` congelado debe publicarse junto). Abierto: criterio de retiro de `world.js` (D19, [PROPUESTA] ≥30 días y decisión del dueño).
 
 ## Cómo validar una etapa (receta)
 1. `python3 tests/characterize.py --root <repo> --out /tmp/cand` (dos tandas por el límite de 300 s: `--only puerta,puerta_gato,entrada_ok,entrada_calidad_baja,muerte` y `--only sin_conexion,interacciones,admin`).
@@ -24,6 +24,9 @@ Chromium: ver `tests/README.md` (npm `@sparticuz/chromium`, extraído en `/tmp/c
 
 ## Regla de las verificaciones estáticas
 Cada `tests/verify_*.py` prueba SU etapa y debe seguir pasando en las etapas posteriores (se corrigió `verify_css_extraction.py` en la etapa 2: su comprobación «resto de index.html idéntico» solo es válida con `--strict-rest` sobre `c43d8e8`). Al cerrar una etapa: correr todos los `verify_*` sobre un clon limpio de la rama publicada.
+
+## Convivencia con versiones anteriores (D19/D20)
+Mientras exista `world.js` congelado: `python3 tests/check_stage3_compat.py --cand <rama> --orig <9b30537>` debe pasar en cada etapa (página vieja servida como si viniera de caché contra el despliegue nuevo; control negativo sin `world.js`; baneo compartido entre versiones). Regla: no borrar/renombrar archivos que un index publicado referencia ni cambiar su contenido de forma incompatible sin nombre nuevo.
 
 ## Regla de las verificaciones estáticas (etapa 3)
 `tests/verify_stage3_split.py` se suma a «todos los `verify_*` sobre un clon limpio de la rama» (requiere `npm i acorn eslint-scope`). `verify_config_extraction.py` reconstruye el texto de la etapa 2 desde el árbol partido.

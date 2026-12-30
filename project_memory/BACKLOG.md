@@ -42,7 +42,10 @@ No se ejecutó el sitio en esta auditoría. No se consultó `get_issues` ni Auth
 - P3: los scripts del repack dependen del reloj y varían entre corridas del original; usar `tests/` como referencia.
 
 ## Propuestas surgidas en la etapa 3 [PROPUESTA]
-- P4: publicar la etapa 3 con una estrategia para la ventana de caché de `world.js` (D18).
+- P4: **[RESUELTA, D19]** ventana de caché de `world.js`: se conserva congelado.
 - P5: las dos copias del cargador (enter y arranque de la puerta) se unifican con ES modules (etapa 6); mientras tanto `verify_stage3_split.py` exige que sean idénticas.
 - P6: medir latencia/impacto real de los +20 pedidos (HTTP/2 en GitHub Pages) con un dispositivo real antes de decidir si fusionar archivos pequeños (`clear-scene.js` 498 B).
 - P7: arreglar los 3 errores de B15 (guardas de `null`) solo con aprobación: cambia el comportamiento, aunque sea benigno.
+- P8 [PROPUESTA]: retirar `world.js` congelado (D19) solo con justificación documentada; criterio propuesto: ≥30 días desde publicar la etapa 3 en `main` y decisión del dueño. Sin analítica no se puede medir cuántas pestañas viejas quedan.
+- P9 [PROPUESTA]: cuando haya ES modules (etapa 6) revisar si `check_stage3_compat.py` sigue siendo válido (la página vieja ni se toca: usa el `world.js` congelado, que no depende de ninguna etapa).
+- B17 (B): limitación abierta de D19: solo se cubre la generación 9b30537; versiones más antiguas del `index.html` (historial de `main`) en pestañas muy viejas no se prueban. La política real de `Cache-Control` de GitHub Pages no se verificó (Playwright desactiva la caché HTTP con rutas).
