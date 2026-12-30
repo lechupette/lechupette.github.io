@@ -10,6 +10,12 @@ Uso (desde la raíz del repo): python3 tests/verify_config_extraction.py
 import json, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stage3_lib as S3
+# Etapa 3: si el árbol está partido (js/world existe), index.html y world.js se RECONSTRUYEN desde los archivos nuevos (invirtiendo las sustituciones de la
+# etapa 3, ver verify_stage3_split.py) y de ahí se sigue la cadena de reversión de la etapa 2 hasta la etapa 1, igual que antes.
+SPLIT = (ROOT / 'js' / 'world').exists()
+CUR = dict(zip(('index.html', 'world.js'), S3.reconstruct(ROOT))) if SPLIT else None
 BASE = 'c43d8e8'   # commit de la etapa 1 (index.html sin CSS inline; world.js idéntico a 9b30537)
 C = 'PARALLAX_CONFIG'
 URL = "'https://yntydgijvqfljotkmrwj.supabase.co'"; KEY = "'sb_publishable_0RMkaYRnG_xiTOxkmRhuSA_DtfDpvLf'"
@@ -30,7 +36,7 @@ WJS = [
  ("`${SB}/storage/v1/object/gallery/${p}`", f"`${{SB}}${{{C}.rutas.storageBucket}}/${{p}}`", 1),
 ]
 def git_show(f): return subprocess.run(['git', 'show', f'{BASE}:{f}'], cwd=ROOT, capture_output=True, check=True).stdout.decode('utf-8')
-def read(f): return (ROOT / f).read_bytes().decode('utf-8')
+def read(f): return CUR[f] if SPLIT else (ROOT / f).read_bytes().decode('utf-8')
 ok = True
 def check(msg, cond):
     global ok; ok &= bool(cond); print(('OK   ' if cond else 'FALLA'), msg)
@@ -43,7 +49,7 @@ pair = lambda s: re.findall(r"const SB='([^']+)',KEY='([^']+)'", s)
 check('los pares URL/key originales de index.html y world.js eran idénticos entre sí', pair(oi) == pair(ow) and len(pair(oi)) == 1 and len(pair(ow)) == 1)
 check('URL y key de config.js == originales', pair(oi)[0] == (c['supabase']['url'], c['supabase']['key']))
 check('WORLD_V de config.js == original', re.findall(r"const WORLD_V='([^']+)'", oi) == [c['worldV']])
-check("rutas de config.js == fragmentos originales", all(v in (oi + ow) for v in (c['rutas']['rpc'], c['rutas']['storagePublic'], c['rutas']['storageBucket'])) and "'world.js?v='" in oi and c['rutas']['world'] == 'world.js')
+check("rutas de config.js == fragmentos originales", all(v in (oi + ow) for v in (c['rutas']['rpc'], c['rutas']['storagePublic'], c['rutas']['storageBucket'])) and "'world.js?v='" in oi and (('world' not in c['rutas']) if SPLIT else c['rutas']['world'] == 'world.js'))
 check('config.js congelado (Object.freeze profundo)', cfg['frozen'])
 # 2) reversibilidad
 for f, table, orig in (('index.html', IDX, oi), ('world.js', WJS, ow)):
@@ -54,7 +60,9 @@ for f, table, orig in (('index.html', IDX, oi), ('world.js', WJS, ow)):
     check(f'{f}: revirtiendo la tabla se obtiene EXACTAMENTE el texto de la etapa 1 ({BASE})', s == orig)
 # 3) sin literales; orden de carga
 for f in ('index.html', 'world.js'):
-    check(f'{f}: sin literales de URL/key de Supabase', 'supabase.co' not in read(f) and 'sb_publishable' not in read(f))
+    check(f'{f}: sin literales de URL/key de Supabase' + (' (texto reconstruido)' if SPLIT else ''), 'supabase.co' not in read(f) and 'sb_publishable' not in read(f))
+if SPLIT:
+    check('js/**: sin literales de URL/key de Supabase', all('supabase.co' not in p.read_text(encoding='utf-8') and 'sb_publishable' not in p.read_text(encoding='utf-8') for p in (ROOT / 'js').rglob('*.js')))
 h = read('index.html')
 check('config.js se carga antes del primer uso de PARALLAX_CONFIG', h.index('src="config.js?v=1"') < h.index(C))
 check('world.js no define PARALLAX_CONFIG (solo la usa)', 'PARALLAX_CONFIG=' not in read('world.js') and 'PARALLAX_CONFIG =' not in read('world.js'))

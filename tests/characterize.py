@@ -26,10 +26,12 @@ INIT = """
  window.__RQ=[];Math.random=()=>window.__RQ.length?window.__RQ.shift():prng();
  window.__NOQ=true;
  Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>%CORES%});Object.defineProperty(navigator,'deviceMemory',{get:()=>%CORES%});
- const C=window.__C={listeners:{},intervals:[]};
+ const C=window.__C={listeners:{},removed:{},intervals:[]};
  const key=o=>o===window?'window':o===document?'document':(o&&o.nodeType===1)?(o.id?'#'+o.id:o.nodeName.toLowerCase()):'otro';
  const a=EventTarget.prototype.addEventListener;
  EventTarget.prototype.addEventListener=function(t,f,o){const k=key(this)+':'+t;C.listeners[k]=(C.listeners[k]||0)+1;return a.call(this,t,f,o)};
+ const rm=EventTarget.prototype.removeEventListener;
+ EventTarget.prototype.removeEventListener=function(t,f,o){const k=key(this)+':'+t;C.removed[k]=(C.removed[k]||0)+1;return rm.call(this,t,f,o)};
  const si=window.setInterval;window.setInterval=function(f,d,...r){C.intervals.push(d);return si.call(this,f,d,...r)};
 })();
 """
@@ -109,7 +111,7 @@ COLLECT = """([sels,props,globs])=>{
  return {ids,tags,styles,globals:g,localStorage:ls,quality:q,htmlClass:[...de.classList].sort(),
   layers:[...document.querySelectorAll('img.L')].map(i=>[i.getAttribute('src').replace(/\\?.*/,''),i.dataset.d||null]),
   cards:document.querySelectorAll('#g .card').length,
-  hash:location.hash,listeners:window.__C.listeners,intervals:[...window.__C.intervals].sort((a,b)=>a-b)}}"""
+  hash:location.hash,listeners:Object.fromEntries(Object.entries(window.__C.listeners).map(([k,n])=>[k,n-(window.__C.removed[k]||0)]).filter(([k,n])=>n>0)),intervals:[...window.__C.intervals].sort((a,b)=>a-b)}}"""
 
 FULL = """()=>{const out={};const SKIP=['SCRIPT','STYLE','LINK','META','TITLE'];
  const walk=(e,p)=>{const c=getComputedStyle(e),o={};for(let i=0;i<c.length;i++){const k=c[i];let v=c.getPropertyValue(k);if(v.length>200){let h=2166136261;for(let j=0;j<v.length;j++){h^=v.charCodeAt(j);h=Math.imul(h,16777619)>>>0}v='<largo '+v.length+' hash '+h.toString(16)+'>'}o[k]=v}out[p]=o;
@@ -129,8 +131,9 @@ class Run:
         pg.route('**/*.supabase.co/**', mock)
         pg.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, body='', content_type='text/css'))
         pg.route('**/fonts.gstatic.com/**', lambda r: r.abort())
-        if offline_world: pg.route('**/world.js*', lambda r: r.abort())
-        if hold_world: pg.route('**/world.js*', lambda r: None)  # el pedido queda pendiente: el estado «tiro» no compite con la carga
+        for pat in ('**/world.js*', '**/js/world/*'):   # esquema original y esquema de la etapa 3 (12 archivos)
+            if offline_world: pg.route(pat, lambda r: r.abort())
+            if hold_world: pg.route(pat, lambda r: None)  # el pedido queda pendiente: el estado «tiro» no compite con la carga
         return pg
     def shot(self, pg, name):
         pg.screenshot(path=str(self.out / f'{name}.png'), animations='disabled', caret='hide')
@@ -219,7 +222,7 @@ def sc_muerte(R):
     pg.reload(); pg.wait_for_selector('#unban', state='attached', timeout=30000); pg.wait_for_timeout(2000)
     res['unban_visible_tras_recarga'] = pg.evaluate("(()=>{const r=document.querySelector('#unban').getBoundingClientRect();return r.width>0&&r.height>0})()")
     res['tras_recarga'] = R.snap(pg)
-    res['world_js_pedido_tras_recarga'] = any(p.endswith('/world.js') for p in R.site.static[mark:])
+    res['world_js_pedido_tras_recarga'] = any(p.endswith('/world.js') or '/js/world/' in p for p in R.site.static[mark:])
     pg.ctx.close(); return res
 
 def sc_sin_conexion(R):
