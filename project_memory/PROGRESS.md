@@ -3,7 +3,7 @@
 **Retomar:** cuando el dueño diga «continuá», leer este archivo, el último SESSIONS/ y `git log` de la rama `reorganizacion`, y seguir por «Siguiente paso». Actualizar este archivo al terminar cada paso.
 
 Rama de trabajo: `reorganizacion` (nunca `main`). Backup intocable: `Parallax_BACKUP_PRE_REORGANIZATION` @ 9b30537.
-Autorizaciones vigentes del dueño: etapas 0, 1, 2 y **3 aprobadas** (la 3 el 2026-12-30, con la corrección de compatibilidad D19 pedida después); **cada etapa nueva requiere aprobación explícita (la 4 aún no)**. El token de GitHub puede permanecer en el chat: revocarlo al terminar.
+Autorizaciones vigentes del dueño: etapas 0–3 aprobadas y la **4 autorizada** (2026-12-31); **la 5 NO: cada etapa requiere aprobación explícita**. El token de GitHub puede permanecer en el chat: revocarlo al terminar.
 
 | etapa | estado | commit | validación |
 |---|---|---|---|
@@ -11,10 +11,12 @@ Autorizaciones vigentes del dueño: etapas 0, 1, 2 y **3 aprobadas** (la 3 el 20
 | 1 extraer CSS | ✅ | c43d8e8 | CSS idéntico byte a byte; 39/39 IGUALES vs referencia |
 | 2 `config.js` único | ✅ | 115bd4f (+34610da pruebas) | 22 comprobaciones estáticas (reversibilidad byte a byte) + valores en ejecución idénticos + 39/39 IGUALES vs referencia |
 | 3 partir en archivos clásicos | ✅ aprobada 2026-12-30 + corrección de compatibilidad con caché antigua (D19) | 6cddae2, 01a9544, dab6881, d54a71a; compat: ver CHANGELOG | reversibilidad byte a byte, carga atómica y puerta (82/82), compat con índice viejo (13/13), suite vs referencia local del original (ver SESSIONS/2026-12-30*) |
-| 4–10 | ⏳ ver PLAN_REORGANIZACION.md; la etapa 4 requiere aprobación | | |
+| 4 cliente Supabase | implementada, pendiente de aprobación | ver CHANGELOG | SESSIONS/2026-12-31 |
+| 5–10 | ⏳ ver PLAN_REORGANIZACION.md | | |
 
 ## Siguiente paso
-Esperar la aprobación explícita del dueño para la **etapa 4** (no comenzada). Antes, el dueño decide cuándo publicar la etapa 3 en `main` (D19 ya evita el error con caché antigua; `world.js` congelado debe publicarse junto). Abierto: criterio de retiro de `world.js` (D19, [PROPUESTA] ≥30 días y decisión del dueño).
+Aprobación del dueño de la etapa 4. Publicar `reorganizacion` si el remoto sigue en ddb13c2 (la sesión no tenía credenciales). Confirmar D22 antes de tocar `main`. No empezar la etapa 5.
+Validación extra desde la etapa 4: `verify_stage4.py`, `check_stage4_requests.py --ref <9b30537> --cand <rama>`, `check_stage4_loading.py --cand <rama> --stage3 <ddb13c2>`.
 
 ## Cómo validar una etapa (receta)
 1. `python3 tests/characterize.py --root <repo> --out /tmp/cand` (dos tandas por el límite de 300 s: `--only puerta,puerta_gato,entrada_ok,entrada_calidad_baja,muerte` y `--only sin_conexion,interacciones,admin`).

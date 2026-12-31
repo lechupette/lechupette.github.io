@@ -49,3 +49,8 @@ No se ejecutó el sitio en esta auditoría. No se consultó `get_issues` ni Auth
 - P8 [PROPUESTA]: retirar `world.js` congelado (D19) solo con justificación documentada; criterio propuesto: ≥30 días desde publicar la etapa 3 en `main` y decisión del dueño. Sin analítica no se puede medir cuántas pestañas viejas quedan.
 - P9 [PROPUESTA]: cuando haya ES modules (etapa 6) revisar si `check_stage3_compat.py` sigue siendo válido (la página vieja ni se toca: usa el `world.js` congelado, que no depende de ninguna etapa).
 - B17 (B): limitación abierta de D19: solo se cubre la generación 9b30537; versiones más antiguas del `index.html` (historial de `main`) en pestañas muy viejas no se prueban. La política real de `Cache-Control` de GitHub Pages no se verificó (Playwright desactiva la caché HTTP con rutas).
+
+## Surgidas en la etapa 4
+- [HECHO] Un index de la etapa 3 en caché no es compatible con la etapa 4 (D22).
+- [HECHO] `vote_image` con error de red deja un rechazo sin capturar (comportamiento previo, conservado).
+- [PROPUESTA] Llevar las consultas REST del panel a funciones con nombre (etapa posterior, con aprobación).

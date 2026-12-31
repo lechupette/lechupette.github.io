@@ -5,5 +5,5 @@
 - **Depende de:** Supabase REST/Auth/Storage con JWT; localStorage `adm`
 - **Lo usan:** `enter()` (reutiliza)
 - **Estado compartido:** `ADM`
-- **Riesgos / notas al separar:** Autónomo (redeclara SB/KEY/H/$). Ocupa ~11 KB que cualquier visitante descarga. Texto de usuario con `textContent` (seguro).
+- **Riesgos / notas al separar:** Depende de `SUPA` (etapa 4) para todo pedido; redeclara solo `$`. Ocupa ~11 KB que cualquier visitante descarga. Texto de usuario con `textContent` (seguro).
 - **Archivos tras la etapa 3 [HECHO]:** `js/admin/admin.js` (`startAdmin`), `js/admin/route.js` (`route`, `ADM`); marcado `#adm` en `index.html`. Las líneas de «Ubicación» son las de 9b30537; ver el mapa en ARCHITECTURE.md.

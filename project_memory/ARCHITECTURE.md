@@ -68,5 +68,10 @@ Las dos generaciones no comparten archivos ni código; comparten el backend y `l
 Tablas `images`, `requests`, `votes` (RLS on). Anon: SELECT de imágenes `approved`; todo lo demás por funciones SECURITY DEFINER: `create_request`, `register_image`, `vote_image`, `voting_images`; `random_images` (INVOKER). Admin = JWT con email fijo en `is_admin()`. Bucket público `gallery` (5 MB, jpeg/png/webp/gif); INSERT anónimo solo si `path_registered(name)`. Detalle completo: ver backup del repack `backend_supabase/ESQUEMA_Y_POLITICAS.md` (copia en el ZIP; no duplicada acá).
 Llamadas desde el código: world.js:252 `random_images`; :268 `create_request`; :270–271 `register_image` + POST Storage; :297 `voting_images`; :303 `vote_image`; index.html:519–612 REST/Auth/Storage de admin. **Etapa 2:** URL, publishable key, rutas duplicadas y `WORLD_V` viven en `config.js` (`window.PARALLAX_CONFIG`, congelado); en 9b30537 estaban duplicadas en index.html:519 y world.js:248.
 
+## Cliente Supabase (etapa 4) [HECHO]
+`js/core/supa.js` es el único lugar del código nuevo que usa URL, key, headers y prefijos RPC/Auth/Storage. Global `SUPA` (congelado).
+Carga: primera unidad de la puerta, antes de admin y del mundo; una sola vez. Consumidores: gallery.js (`publica`, `rpc`), requests-voting.js (`rpc`, `subir`), admin.js (`token`, `conSesion`, `publica`, `publico`, `bucket`). viewer/tiles usan las URL que arma la galería.
+`world.js` (raíz) conserva su copia propia y no usa el cliente. Desde la etapa 4 la puerta son 10 archivos (+1 pedido).
+
 ## Dependencias externas [HECHO]
 Supabase, GitHub Pages, Google Fonts (Noto Serif). APIs: WebGL1, Canvas 2D, WebAudio, Web Animations, ResizeObserver, MutationObserver, `createImageBitmap`, `localStorage`, CSS `lvh`/`:has()`. Sin librerías JS.
