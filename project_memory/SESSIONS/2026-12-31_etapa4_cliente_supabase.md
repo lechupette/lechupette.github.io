@@ -43,3 +43,10 @@ No afecta a los index de 9b30537. Ver D22.
 
 ## No verificado
 Despliegues reales de GitHub Pages (no se pudo consultar), backup privado (sin credenciales), Auth/Storage/base reales, caché HTTP real.
+
+## Repetición desde clon limpio (commit 4c110c2 + memoria)
+Estáticas, check_stage4_requests (4 escenarios vs 9b30537), config_values, loading 82/82, compat 13/13 y stage4_loading 3/3: mismos resultados.
+characterize: además de los 12 globales aparecieron diferencias de estilos. Repetidos esos escenarios, no reaparecieron (quedan solo los globales).
+- img sueltas al final de `body` (hojas): su cantidad varía entre corridas del original (18 o 21); en esa corrida del candidato fueron 28.
+- img[14] en calidad baja (display): aparece igual original contra original.
+- `#cat` transform `none` vs matriz identidad: visualmente nula; NO observada en el original, no reproducida.
