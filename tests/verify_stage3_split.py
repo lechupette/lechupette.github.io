@@ -20,7 +20,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import stage3_lib as S
-ROOT = S.ROOT
+import stage4_lib as S4
+# Etapa 4: estas comprobaciones prueban LA ETAPA 3, así que corren sobre una copia con la etapa 4 deshecha (verify_stage4.py prueba el árbol actual).
+ROOT = S4.vista_etapa3(S.ROOT) if S4.hay_etapa4(S.ROOT) else S.ROOT
 ok = True
 def check(msg, cond):
     global ok; ok &= bool(cond); print(('OK   ' if cond else 'FALLA'), msg)

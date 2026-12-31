@@ -12,6 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stage3_lib as S3
+import stage4_lib as S4
+# Etapa 4: se deshace primero la etapa 4 sobre una copia temporal y la cadena 3 → 2 → 1 sigue igual.
+if S4.hay_etapa4(ROOT): ROOT_GIT, ROOT = ROOT, S4.vista_etapa3(ROOT)
+else: ROOT_GIT = ROOT
 # Etapa 3: si el árbol está partido (js/world existe), index.html y world.js se RECONSTRUYEN desde los archivos nuevos (invirtiendo las sustituciones de la
 # etapa 3, ver verify_stage3_split.py) y de ahí se sigue la cadena de reversión de la etapa 2 hasta la etapa 1, igual que antes.
 SPLIT = (ROOT / 'js' / 'world').exists()
@@ -35,7 +39,7 @@ WJS = [
  ("`${SB}/rest/v1/rpc/${f}`", f"`${{SB}}${{{C}.rutas.rpc}}${{f}}`", 1),
  ("`${SB}/storage/v1/object/gallery/${p}`", f"`${{SB}}${{{C}.rutas.storageBucket}}/${{p}}`", 1),
 ]
-def git_show(f): return subprocess.run(['git', 'show', f'{BASE}:{f}'], cwd=ROOT, capture_output=True, check=True).stdout.decode('utf-8')
+def git_show(f): return subprocess.run(['git', 'show', f'{BASE}:{f}'], cwd=ROOT_GIT, capture_output=True, check=True).stdout.decode('utf-8')
 def read(f): return CUR[f] if SPLIT else (ROOT / f).read_bytes().decode('utf-8')
 ok = True
 def check(msg, cond):

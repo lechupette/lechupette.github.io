@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import characterize as C
 import stage3_lib as S
+import stage4_lib as S4
 from playwright.sync_api import sync_playwright
 
 RES = []
@@ -180,9 +181,11 @@ window.__tl=[];try{localStorage.setItem('dead',String(Date.now()+600000))}catch(
 def static_control_tree():
     d = Path(tempfile.mkdtemp(prefix='t3ctrl_')) / 'site'
     shutil.copytree(S.ROOT, d, ignore=shutil.ignore_patterns('.git', 'tests', 'project_memory', '__pycache__'))
-    h = (d / 'index.html').read_text(encoding='utf-8'); assert h.count(S.BOOT) == 1
-    tags = '\n'.join(f'<script src="{p}?v=1"></script>' for p in S.DOOR_PATHS)   # variante ESTÁTICA: 9 <script src> separados (control negativo)
-    (d / 'index.html').write_text(h.replace(S.BOOT, tags), encoding='utf-8'); return d
+    boot, puerta = S.BOOT, S.DOOR_PATHS
+    if S4.hay_etapa4(S.ROOT): boot, puerta = S4.aplicar_boot(S.BOOT), [S4.NUEVO] + S.DOOR_PATHS   # etapa 4: el cliente va primero
+    h = (d / 'index.html').read_text(encoding='utf-8'); assert h.count(boot) == 1
+    tags = '\n'.join(f'<script src="{p}?v=1"></script>' for p in puerta)   # variante ESTÁTICA: <script src> separados (control negativo)
+    (d / 'index.html').write_text(h.replace(boot, tags), encoding='utf-8'); return d
 
 def sc_baneado_retraso(pw, a):
     res = {}

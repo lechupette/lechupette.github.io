@@ -63,3 +63,8 @@ Requiere node y, solo para las pruebas (el sitio no tiene build, D5): `npm i aco
 
 ## Límites [HECHO]
 No mide rendimiento real ni GPU; no prueba Auth real, Edge Functions ni la base real; no cubre toda la interacción (lente arrastrable, hojas, «despejar escena», sniper desactivado). Se amplía por etapa si hace falta.
+
+## Etapa 4 (cliente Supabase)
+- `verify_stage4.py` (estático): reversibilidad contra ddb13c2, orden de carga, centralización, globales, world.js.
+- `check_stage4_requests.py --ref <árbol> --cand <árbol> [--only mundo,fallos,admin,sesion]`: compara cada pedido y la reacción de la página (dos tandas por el límite de 300 s).
+- `check_stage4_loading.py --cand <rama> --stage3 <ddb13c2>`: carga del cliente y medición del límite de caché con la etapa 3.
