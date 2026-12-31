@@ -1,5 +1,5 @@
 // ---- Petición con imágenes: el admin lee primero el texto; las imágenes solo se ven si acepta ----
-const rpc=(f,b)=>fetch(`${SB}${PARALLAX_CONFIG.rutas.rpc}${f}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const rpc=(f,b)=>SUPA.rpc(f,b).then(r=>r.json());
 const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
 $('#upb').onclick=()=>{$('#qs').textContent='';$('#qd').showModal()};
 $('#qf').onsubmit=async e=>{e.preventDefault();
@@ -11,7 +11,7 @@ $('#qf').onsubmit=async e=>{e.preventDefault();
  try{const id=await rpc('create_request',{msg:m,contact:$('#qc').value.trim()});if(typeof id!=='string')throw 0;
   for(const f of fs){const p=`${id}/${crypto.randomUUID()}.${EXT[f.type]}`;
    if(await rpc('register_image',{req:id,p})!==true)throw 0;
-   const r=await fetch(`${SB}${PARALLAX_CONFIG.rutas.storageBucket}/${p}`,{method:'POST',headers:{...H,'Content-Type':f.type},body:f});if(!r.ok)throw 0}
+   const r=await SUPA.subir(p,f);if(!r.ok)throw 0}
   $('#qs').textContent='Listo. Tu petición fue enviada y será revisada.';$('#qf').reset()}
  catch(_){$('#qs').textContent='No se pudo enviar. Probá de nuevo.'}
  b.disabled=false};

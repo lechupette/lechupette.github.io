@@ -14,7 +14,7 @@ window.__Q=(function(){
  if(!window.__NOQ){let tries=0;const probe=()=>{const d=[];let l=performance.now(),k=0;(function f(now){const dt=now-l;l=now;if(dt<1000)d.push(dt);if(++k<120)requestAnimationFrame(f);
   else{d.sort((a,b)=>a-b);if(d.length>60&&d[d.length>>1]>50&&Q.t>0)Q.set(Q.t-1,true);if(++tries<2)setTimeout(probe,4000)}})(l)};setTimeout(probe,4000)}
  return Q})();
-</script><script src="config.js?v=2"></script></head><body>
+</script><script src="config.js?v=3"></script></head><body>
 <div id="vig" class="bl"></div>
 <div id="eye" class="L bl" style="left:0;top:50%;margin-top:-110px;width:220px;height:220px;z-index:55;pointer-events:auto;touch-action:none;border-radius:50%;overflow:hidden"><div id="lens"><div id="lensin"><div id="scn"></div></div></div><canvas id="eyec"></canvas></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lensf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="lensmap" x="0" y="0" width="180" height="180" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="48" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -107,6 +107,6 @@ window.__Q=(function(){
    document.body.append(x);
    if(!grupos&&(x.dataset.ok!=='1'||errs.length>n))throw new Error('ejecución '+nombres[i])}}
   finally{removeEventListener('error',h)}};
- cargar(PARALLAX_CONFIG.rutas.puerta,PARALLAX_CONFIG.worldV,[5,1,3]).catch(e=>{console.error(e);const o=document.getElementById('ov');o.classList.add('ready');o.innerHTML='<div><h1>BANG.</h1><p>No cargó. Revisá tu conexión.</p><button id="rl" style="margin-top:22px">Reintentar</button></div>';document.getElementById('rl').onclick=()=>location.reload()})})()
+ cargar(PARALLAX_CONFIG.rutas.puerta,PARALLAX_CONFIG.worldV,[1,5,1,3]).catch(e=>{console.error(e);const o=document.getElementById('ov');o.classList.add('ready');o.innerHTML='<div><h1>BANG.</h1><p>No cargó. Revisá tu conexión.</p><button id="rl" style="margin-top:22px">Reintentar</button></div>';document.getElementById('rl').onclick=()=>location.reload()})})()
 </script>
 </body></html>

@@ -15,6 +15,7 @@ window.PARALLAX_CONFIG=Object.freeze({
   // Etapa 3: archivos de JavaScript clásicos EN ORDEN DE EJECUCIÓN. Los descarga en paralelo y ejecuta de a uno (en una sola tarea,
   // deteniéndose ante cualquier error) el cargador atómico: el de index.html (puerta) y el de enter() (mundo). Antes: scripts inline y world.js.
   puerta:Object.freeze([
+   'js/core/supa.js',
    'js/core/audio.js',
    'js/door/roulette.js',
    'js/door/chrome-frame.js',
@@ -41,5 +42,5 @@ window.PARALLAX_CONFIG=Object.freeze({
   ])
  }),
  // Versión (cache-buster) con la que se piden TODOS los archivos de js/ (puerta y mundo). Cambiarla cuando cambie cualquiera de ellos.
- worldV:'1797634580'
+ worldV:'1798733784'
 });
