@@ -33,3 +33,7 @@ Si `reorganizacion` remota contiene este commit, la publicación ya se hizo (est
 ## Validación pendiente contra servicios reales (requiere al dueño; nada de esto se ejecutó)
 Antes de `main` (sirviendo la rama en local o en un entorno de prueba, contra Supabase real; ojo: escribe datos reales): galería; enviar una petición de prueba y borrarla desde el panel; votar y quitar voto; login, mantener la sesión al recargar y pasados 30 min, cerrar sesión; aceptar/rechazar/aprobar/limpiar y miniaturas; revisar CORS y consola.
 Después de `main` (GitHub Pages): que `config.js?v=3` y `js/core/supa.js` respondan 200; entrada al mundo y `#admin`; una pestaña abierta desde antes (9b30537) sigue entrando con `world.js`; recarga normal sin errores.
+
+## Publicación (2026-12-31, posterior a lo anterior) [HECHO]
+El dueño entregó un token en el chat. `git push` sin force: reorganizacion ddb13c2 → bc6f4ed. Verificado desde un clon nuevo: árbol 8d0d64f igual al local, cuatro commits de etapa 4 incluidos, 26 archivos, 4 verificaciones estáticas OK. main 9b30537 y hola 7e60014 sin cambios. Después se subió este registro (solo memoria).
+El token no se guardó en el repo ni en la configuración de Git. **El dueño debe revocarlo** (quedó en el chat).
