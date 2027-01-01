@@ -11,11 +11,11 @@ Autorizaciones vigentes del dueño: etapas 0–3 aprobadas y la **4 autorizada**
 | 1 extraer CSS | ✅ | c43d8e8 | CSS idéntico byte a byte; 39/39 IGUALES vs referencia |
 | 2 `config.js` único | ✅ | 115bd4f (+34610da pruebas) | 22 comprobaciones estáticas (reversibilidad byte a byte) + valores en ejecución idénticos + 39/39 IGUALES vs referencia |
 | 3 partir en archivos clásicos | ✅ aprobada 2026-12-30 + corrección de compatibilidad con caché antigua (D19) | 6cddae2, 01a9544, dab6881, d54a71a; compat: ver CHANGELOG | reversibilidad byte a byte, carga atómica y puerta (82/82), compat con índice viejo (13/13), suite vs referencia local del original (ver SESSIONS/2026-12-30*) |
-| 4 cliente Supabase | implementada, pendiente de aprobación | ver CHANGELOG | SESSIONS/2026-12-31 |
+| 4 cliente Supabase | ✅ aprobada 2026-12-31; **pendiente de publicación** | 581556b, 4c110c2, b2542ae, a338049 | auditoría final: SESSIONS/2026-12-31_etapa4_auditoria_aprobacion.md |
 | 5–10 | ⏳ ver PLAN_REORGANIZACION.md | | |
 
 ## Siguiente paso
-Aprobación del dueño de la etapa 4. Publicar `reorganizacion` si el remoto sigue en ddb13c2 (la sesión no tenía credenciales). Confirmar D22 antes de tocar `main`. No empezar la etapa 5.
+Publicar `reorganizacion` (etapas 3+4; avance rápido desde ddb13c2, sin force). Después, validar contra Supabase real (SESSIONS/2026-12-31_etapa4_auditoria_aprobacion.md). **Merge a `main` y etapa 5: solo con autorización explícita del dueño.**
 Validación extra desde la etapa 4: `verify_stage4.py`, `check_stage4_requests.py --ref <9b30537> --cand <rama>`, `check_stage4_loading.py --cand <rama> --stage3 <ddb13c2>`.
 
 ## Cómo validar una etapa (receta)

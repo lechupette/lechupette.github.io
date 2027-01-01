@@ -54,3 +54,6 @@ No se ejecutó el sitio en esta auditoría. No se consultó `get_issues` ni Auth
 - [HECHO] Un index de la etapa 3 en caché no es compatible con la etapa 4 (D22).
 - [HECHO] `vote_image` con error de red deja un rechazo sin capturar (comportamiento previo, conservado).
 - [PROPUESTA] Llevar las consultas REST del panel a funciones con nombre (etapa posterior, con aprobación).
+
+## Pendientes de la auditoría de la etapa 4 (detalle en SESSIONS/2026-12-31_etapa4_auditoria_aprobacion.md)
+A4-P1 caché de la etapa 3 (publicar 3+4 juntas) · A4-P2 probar con Supabase real y GitHub Pages · A4-P3 doble renovación ante 401 simultáneos · A4-P4 panel visible tras renovación rechazada · A4-P5 errores de red sin capturar · A4-P6 redacción (resuelto). P3–P5: sin corregir, esperan decisión.
